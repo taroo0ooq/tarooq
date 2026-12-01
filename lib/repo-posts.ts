@@ -7,13 +7,16 @@ import { parseFrontmatter, type PostMeta } from "./posts";
 const repoPostsDir = path.join(process.cwd(), "content", "repo-posts");
 
 /**
- * Case- and spacing-insensitive. Callers normalize non-breaking spaces first,
- * because this pattern only sees ordinary whitespace.
+ * Case- and spacing-insensitive. Invisible characters are stripped before the match.
+ * Matches a review marker, not a name link such as `[Tareq Alghazzi](...)`.
+ * `needs` may be separated from `Tareq` by spaces, hyphens, or underscores.
  */
-const placeholderPattern = /\[\s*needs\s+tareq|\[\s*tareq\b/i;
+const placeholderPattern = /\[\s*(?:needs[\s_-]+tareq|tareq\s*:|todo\s*:\s*tareq)/i;
 
 export function hasTareqPlaceholder(text: string) {
-  const normalized = text.replace(/[\u00A0\u202F]/g, " ");
+  const normalized = text
+    .replace(/[\u200B-\u200D\uFEFF]/g, "")
+    .replace(/[\u00A0\u202F]/g, " ");
   return placeholderPattern.test(normalized);
 }
 
@@ -23,13 +26,46 @@ export function repoPostFileName(fileName: string) {
   return { slug: match[1], lang: match[2] };
 }
 
-/** UTC calendar day. A Riyadh build clock is fine; the comparison uses this UTC date. */
-export function utcDate(now = new Date()) {
-  return now.toISOString().slice(0, 10);
+type CalendarDay = { year: number; month: number; day: number };
+
+/** Calendar day in Asia/Riyadh. The build clock can be UTC; the day is not. */
+export function riyadhCalendarDay(now = new Date()): CalendarDay {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Asia/Riyadh",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(now);
+  const value = (type: Intl.DateTimeFormatPartTypes) => Number(parts.find((part) => part.type === type)?.value);
+  return { year: value("year"), month: value("month"), day: value("day") };
+}
+
+function parseCalendarDay(value: string): CalendarDay | null {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value.trim());
+  if (!match) return null;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const probe = new Date(Date.UTC(year, month - 1, day));
+  if (probe.getUTCFullYear() !== year || probe.getUTCMonth() !== month - 1 || probe.getUTCDate() !== day) return null;
+  return { year, month, day };
+}
+
+function calendarOnOrBefore(post: CalendarDay, today: CalendarDay) {
+  if (post.year !== today.year) return post.year < today.year;
+  if (post.month !== today.month) return post.month < today.month;
+  return post.day <= today.day;
+}
+
+/** Absent, blank, or the literal `false`. Any other draft value is a draft. */
+export function repoPostIsDraft(draft?: string) {
+  if (draft == null) return false;
+  const value = draft.trim().toLowerCase();
+  return value !== "" && value !== "false";
 }
 
 /**
- * Production hides a repo post marked `draft: true` or dated after today.
+ * Production hides a draft, an unparseable date, or a date after today's Asia/Riyadh day.
  * Preview and local builds keep it, so a draft can still be reviewed.
  */
 export function repoPostListed(
@@ -38,8 +74,10 @@ export function repoPostListed(
   now = new Date(),
 ) {
   if (env.VERCEL_ENV !== "production") return true;
-  if (post.draft?.trim().toLowerCase() === "true") return false;
-  return post.date <= utcDate(now);
+  if (repoPostIsDraft(post.draft)) return false;
+  const day = parseCalendarDay(post.date);
+  if (!day) return false;
+  return calendarOnOrBefore(day, riyadhCalendarDay(now));
 }
 
 function readRepoPost(fileName: string, env: NodeJS.ProcessEnv, now: Date): PostMeta | null {

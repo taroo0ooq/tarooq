@@ -14,7 +14,9 @@ import {
   mergeRepoPosts,
   repoPlaceholderFiles,
   repoPlaceholderGuardActive,
+  repoPostIsDraft,
   repoPostListed,
+  riyadhCalendarDay,
 } from "./repo-posts.ts";
 import { absoluteUrl } from "./site.ts";
 import { buildSitemap, postHreflangLanguages } from "./sitemap-data.ts";
@@ -167,23 +169,43 @@ describe("repo posts", () => {
     assert.equal(hasTareqPlaceholder("[Needs Tareq: a scene]"), true);
     assert.equal(hasTareqPlaceholder("[ needs Tareq: a scene]"), true);
     assert.equal(hasTareqPlaceholder(`[\u00A0needs Tareq: a scene]`), true);
+    assert.equal(hasTareqPlaceholder("[needs-Tareq: a scene]"), true);
+    assert.equal(hasTareqPlaceholder("[needs_Tareq: a scene]"), true);
     assert.equal(hasTareqPlaceholder("[Tareq: a scene]"), true);
+    assert.equal(hasTareqPlaceholder("[TODO: Tareq fill this]"), true);
+    assert.equal(hasTareqPlaceholder(`[\u200Bneeds Tareq: a scene]`), true);
+    assert.equal(hasTareqPlaceholder(`[needs\u200D Tareq: a scene]`), true);
+    assert.equal(hasTareqPlaceholder(`[\uFEFFTODO: Tareq]`), true);
+    assert.equal(hasTareqPlaceholder("[Tareq Alghazzi](https://alghazzi.org)"), false);
     assert.equal(hasTareqPlaceholder("needs Tareq without a bracket"), false);
   });
 
   it("hides drafts and future dates in production and keeps them on preview", () => {
     const today = new Date("2026-12-01T12:00:00Z");
-    const earlier = new Date("2026-11-30T21:00:00Z");
+    const riyadhDecember = new Date("2026-11-30T21:00:00Z");
+    const stillNovember = new Date("2026-11-30T20:59:00Z");
+    assert.deepEqual(riyadhCalendarDay(riyadhDecember), { year: 2026, month: 12, day: 1 });
+    assert.deepEqual(riyadhCalendarDay(stillNovember), { year: 2026, month: 11, day: 30 });
     assert.equal(repoPostListed({ date: "2026-12-01" }, { VERCEL_ENV: "production" }, today), true);
+    assert.equal(repoPostListed({ date: "2026-12-01" }, { VERCEL_ENV: "production" }, riyadhDecember), true);
+    assert.equal(repoPostListed({ date: "2026-12-01" }, { VERCEL_ENV: "production" }, stillNovember), false);
     assert.equal(repoPostListed({ date: "2026-12-02" }, { VERCEL_ENV: "production" }, today), false);
+    assert.equal(repoPostListed({ date: "2026-13-01" }, { VERCEL_ENV: "production" }, today), false);
+    assert.equal(repoPostListed({ date: "2026-12-1" }, { VERCEL_ENV: "production" }, today), false);
+    assert.equal(repoPostIsDraft(undefined), false);
+    assert.equal(repoPostIsDraft("  false  "), false);
+    assert.equal(repoPostIsDraft("yes"), true);
     assert.equal(repoPostListed({ date: "2026-12-01", draft: "true" }, { VERCEL_ENV: "production" }, today), false);
+    assert.equal(repoPostListed({ date: "2026-12-01", draft: "False" }, { VERCEL_ENV: "production" }, today), true);
+    assert.equal(repoPostListed({ date: "2026-12-01", draft: "yes" }, { VERCEL_ENV: "production" }, today), false);
+    assert.equal(repoPostListed({ date: "2026-12-01", draft: "1" }, { VERCEL_ENV: "production" }, today), false);
     assert.equal(repoPostListed({ date: "2026-12-02", draft: "true" }, { VERCEL_ENV: "preview" }, today), true);
     assert.equal(repoPostListed({ date: "2026-12-02", draft: "true" }, {}, today), true);
-    assert.equal(getRepoPosts({ env: { VERCEL_ENV: "production" }, now: earlier }).length, 0);
-    assert.equal(getRepoPosts({ env: { VERCEL_ENV: "preview" }, now: earlier }).length, 4);
+    assert.equal(getRepoPosts({ env: { VERCEL_ENV: "production" }, now: stillNovember }).length, 0);
+    assert.equal(getRepoPosts({ env: { VERCEL_ENV: "preview" }, now: stillNovember }).length, 4);
     assert.equal(getRepoPosts({ env: { VERCEL_ENV: "production" }, now: today }).length, 4);
     const listed = getRepoPosts({ env: { VERCEL_ENV: "production" }, now: today });
-    const hidden = mergeRepoPosts(getPosts(), getRepoPosts({ env: { VERCEL_ENV: "production" }, now: earlier }));
+    const hidden = mergeRepoPosts(getPosts(), getRepoPosts({ env: { VERCEL_ENV: "production" }, now: stillNovember }));
     assert.equal(listed.some((post) => post.slug === maturity), true);
     assert.equal(hidden.some((post) => post.slug === maturity), false);
     assert.equal(buildSitemap(hidden).some((entry) => entry.url?.includes(maturity)), false);
