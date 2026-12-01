@@ -39,6 +39,15 @@ describe("markdown", () => {
     assert.match(html, /<a href="https:\/\/example\.com">policy<\/a>/);
   });
 
+  it("renders a blockquote with inline links and Arabic Latin isolation", () => {
+    const english = renderMarkdown("> One line.\n> Two lines.\n\nAfter.");
+    assert.equal(english.includes("\u2066"), false);
+    assert.match(english, /<blockquote><p>One line\.<br>Two lines\.<\/p><\/blockquote>/);
+    assert.match(english, /<p>After\.<\/p>/);
+    const arabic = renderMarkdown("> [policy](https://example.com) in Entra ID.", "ar");
+    assert.match(arabic, /<blockquote><p><a href="https:\/\/example\.com">\u2066policy\u2069<\/a> \u2066in Entra ID\u2069\.<\/p><\/blockquote>/);
+  });
+
   it("keeps an English phrase together inside Arabic", () => {
     const html = renderMarkdown("الـ Kubernetes هو service. من Entra ID والـ landing zone.", "ar");
     assert.match(html, /الـ \u2066Kubernetes\u2069 هو \u2066service\u2069\./);

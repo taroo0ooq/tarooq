@@ -52,7 +52,7 @@ export function PostsIndex({ locale, posts, pillar }: { locale: Locale; posts: P
                 className="post-card"
                 href={postCanonicalPath(post.slug, post.lang)}
                 hrefLang={postLocale}
-                key={post.slug}
+                key={`${post.slug}:${post.lang || "en"}`}
                 lang={postLocale}
                 dir={postLocale === "ar" ? "rtl" : "ltr"}
               >

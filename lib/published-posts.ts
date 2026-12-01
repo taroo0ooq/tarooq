@@ -3,6 +3,9 @@ import { POSTS_CACHE_TAG } from "./cache-tags";
 import { promoteDuePosts, type ActionContext } from "./owner-actions";
 import { readPublishedPosts } from "./post-source";
 import { getPosts } from "./posts";
+import { mergeRepoPosts } from "./repo-posts";
+import { type Locale } from "./locale";
+import { pickPostForLocale } from "./post-locale";
 import { siteUrl } from "./site-url.mjs";
 import { postsDbFromEnv } from "./supabase-posts";
 
@@ -12,14 +15,14 @@ function context(now = new Date()): ActionContext {
 
 async function readFreshPosts(now = new Date()) {
   const db = postsDbFromEnv();
-  if (!db) return getPosts();
+  if (!db) return mergeRepoPosts(getPosts());
   const result = await readPublishedPosts({
     hasAny: () => db.hasAny(),
     list: () => db.list(),
     now,
     supabaseUrl: process.env.SUPABASE_URL || "",
   });
-  return result.posts;
+  return mergeRepoPosts(result.posts);
 }
 
 const cachedPosts = unstable_cache(
@@ -32,9 +35,9 @@ export async function getPublishedPosts() {
   return cachedPosts();
 }
 
-export async function getPublishedPost(slug: string) {
+export async function getPublishedPost(slug: string, locale?: Locale) {
   const posts = await getPublishedPosts();
-  return posts.find((post) => post.slug === slug) ?? null;
+  return pickPostForLocale(posts, slug, locale);
 }
 
 export async function warmDuePosts() {
