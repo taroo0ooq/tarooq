@@ -65,7 +65,7 @@ describe("repo posts", () => {
     assert.equal(pillarForSlug(region), "platforms");
     assert.equal(maturityEn.tag, "Cloud as a regional capability");
     assert.equal(regionAr.tag, "Platforms that survive reality");
-    assert.match(maturityEn.imageAlt, /^Light glossy isometric illustration of a brass balance scale\./);
+    assert.match(maturityEn.imageAlt, /^Light glossy isometric illustration of many small potted seedlings/);
     assert.match(regionAr.imageAlt, /^رسم ثلاثي الأبعاد فاتح ولامع لشاحنة صغيرة/);
 
     const merged = mergeRepoPosts(getPosts());

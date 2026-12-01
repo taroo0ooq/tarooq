@@ -4,7 +4,7 @@ date: 2026-12-01
 description: "Counting migrated workloads shows how busy the program was, not how mature the cloud is. What a CIO should measure instead, across one market or many."
 lang: en
 image: /posts/cloud-maturity-not-migration-volume-en.jpg
-imageAlt: "Light glossy isometric illustration of a brass balance scale. A tall pile of cardboard moving boxes on one side is outweighed by a checklist, a clear coin tray and a blue shield on the other."
+imageAlt: "Light glossy isometric illustration of many small potted seedlings and a spilled bag of soil beside two neatly tended formal garden beds, a watering can and a pair of pruning shears."
 seoTitle: "Cloud maturity isn't migration volume: what a CIO should measure"
 seoDescription: "Counting migrated workloads shows how busy the program was, not how mature the cloud is. What a CIO should measure instead, across one market or many."
 tag: "Cloud as a regional capability"

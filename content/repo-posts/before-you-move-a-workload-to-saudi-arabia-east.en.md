@@ -1,19 +1,19 @@
 ---
 title: "Before you move a workload to Saudi Arabia East: what to check first"
 date: 2026-12-01
-description: "Saudi Arabia East is in managed access now, public access in Q1 2027. What to check per workload first: services, zones, DR, landing zone, network, identity."
+description: "Microsoft announced it for November 2026; as I see it, it's in managed access now, with public access expected in Q1 2027. What to check per workload first: services, zones, DR, landing zone, network, identity."
 lang: en
 image: /posts/before-you-move-a-workload-to-saudi-arabia-east-en.jpg
 imageAlt: "Light glossy isometric illustration of a small truck loaded with servers waiting at a checkpoint barrier, a magnifying glass inspecting its cargo, and three data centre buildings on sand near the sea and palm trees."
 seoTitle: "Before you move a workload to Saudi Arabia East: what to check first"
-seoDescription: "Saudi Arabia East is in managed access now, public access in Q1 2027. What to check per workload first: services, zones, DR, landing zone, network, identity."
+seoDescription: "Microsoft announced it for November 2026; as I see it, it's in managed access now, with public access expected in Q1 2027. What to check per workload first: services, zones, DR, landing zone, network, identity."
 tag: "Platforms that survive reality"
 updatedAt: 2026-12-01
 mentions: "Microsoft Azure, Azure Saudi Arabia East, availability zones, Azure Policy, Microsoft Entra ID, Azure Private Link, Azure DNS, Azure Site Recovery"
 linkedinStatus: hold
 ---
 
-Saudi Arabia East is Microsoft's Azure region in Dammam, in the Eastern Province, with three availability zones and no paired region. It's available through managed access now, with public access in Q1 2027. Before you move a workload there, check it one workload at a time: whether every service and VM size it needs is offered in the region for your subscription, where its disaster recovery copy will go, and whether your landing zone, network and identity setup already include the new region.
+Saudi Arabia East is Microsoft's Azure region in Dammam, in the Eastern Province, with three availability zones and no paired region. Microsoft announced the region for November 2026. From what I'm seeing, it's open through managed access now, and I expect public access in Q1 2027. Before you move a workload there, check it one workload at a time: whether every service and VM size it needs is offered in the region for your subscription, where its disaster recovery copy will go, and whether your landing zone, network and identity setup already include the new region.
 
 The region being there doesn't mean your platform is ready for it. Most of the decisions that make a move safe are yours, and most of them sit in your own platform.
 
@@ -21,7 +21,7 @@ The region being there doesn't mean your platform is ready for it. Most of the d
 
 On 31 Aug 2026 Microsoft [announced](https://news.microsoft.com/source/emea/2026/08/microsoft-announces-saudi-arabia-east-datacenter-region-will-be-available-in-november-2026/) that the region would be available to customers from November 2026, with access to "supported Microsoft cloud and AI services" and the ability to "host eligible workloads and data locally in the Kingdom". Microsoft's [list of Azure regions](https://learn.microsoft.com/en-us/azure/reliability/regions-list) shows Saudi Arabia East in Dammam, with three availability zones, no paired region, and the programmatic name saudiarabiaeast.
 
-Today it's open through managed access, and public access is planned for Q1 2027. Read the words "supported" and "eligible" carefully, because they carry most of the meaning. And check the region's status on the day you plan, not the day you read this.
+Microsoft announced the region for November 2026. From what I'm seeing, it's open through managed access now, and I expect public access in Q1 2027. Read the words "supported" and "eligible" carefully, because they carry most of the meaning. And check the region's status on the day you plan, not the day you read this.
 
 ## Will everything your workload needs be there on day one?
 
