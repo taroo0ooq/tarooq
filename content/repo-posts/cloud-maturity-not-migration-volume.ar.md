@@ -3,13 +3,12 @@ title: "حجم الترحيل ما بيحدد نضج السحابة: شو لاز
 date: 2026-12-01
 description: "عدد الأحمال المرحّلة بيقلك قديش المشروع كان مشغول، مو قديش السحابة ناضجة. شو لازم يقيس مدير التقنية بداله، بسوق واحد أو بأكتر من سوق."
 lang: ar
-image: /posts/cloud-maturity-not-migration-volume-ar.png
+image: /posts/cloud-maturity-not-migration-volume-ar.jpg
 imageAlt: "رسم ثلاثي الأبعاد فاتح ولامع لكومة صناديق نقل كرتونية على منصة، يصلها مسار ذهبي بشجرة ناضجة تظهر جذورها العميقة داخل مكعب زجاجي من التراب."
 seoTitle: "حجم الترحيل ما بيحدد نضج السحابة: شو لازم يقيس مدير التقنية بداله"
 seoDescription: "عدد الأحمال المرحّلة بيقلك قديش المشروع كان مشغول، مو قديش السحابة ناضجة. شو لازم يقيس مدير التقنية بداله، بسوق واحد أو بأكتر من سوق."
 tag: "Cloud as a regional capability"
 updatedAt: 2026-12-01
-pairSlug: cloud-maturity-not-migration-volume
 mentions: "Cloud Adoption Framework, Well-Architected Framework, FinOps Foundation, Microsoft Cost Management, Azure Policy, Microsoft Entra ID"
 linkedinStatus: hold
 ---

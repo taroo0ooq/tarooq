@@ -10,9 +10,11 @@ import { pickPostForLocale, postRedirectPath } from "./post-locale.ts";
 import {
   assertRepoPostsAllowed,
   getRepoPosts,
+  hasTareqPlaceholder,
   mergeRepoPosts,
   repoPlaceholderFiles,
   repoPlaceholderGuardActive,
+  repoPostListed,
 } from "./repo-posts.ts";
 import { absoluteUrl } from "./site.ts";
 import { buildSitemap, postHreflangLanguages } from "./sitemap-data.ts";
@@ -121,7 +123,7 @@ describe("repo posts", () => {
     assert.equal(posting.datePublished, opened);
     assert.equal(posting.dateModified, opened);
     assert.equal(posting.about, "Platforms that survive reality");
-    assert.equal(posting.image, absoluteUrl(`/posts/${region}-en.png`));
+    assert.equal(posting.image, absoluteUrl(`/posts/${region}-en.jpg`));
     assert.equal(JSON.stringify(posting).includes("FAQPage"), false);
     assert.deepEqual(
       (posting.mentions as { "@type": string; name: string }[]).map((item) => item.name),
@@ -145,7 +147,8 @@ describe("repo posts", () => {
     for (const name of names) {
       const raw = readFileSync(path.join(dir, name), "utf8");
       const { data, body } = parseFrontmatter(raw);
-      assert.equal(data.pairSlug, name.replace(/\.(en|ar)\.md$/, ""));
+      assert.equal(data.pairSlug, undefined);
+      assert.equal(data.image.endsWith(".jpg"), true);
       assert.equal(data.linkedinStatus, "hold");
       assert.equal(data.linkedinUrn, undefined);
       for (const rule of forbidden) {
@@ -157,8 +160,34 @@ describe("repo posts", () => {
     assert.equal(repoPlaceholderGuardActive({ VERCEL_ENV: "preview" }), false);
     assert.equal(repoPlaceholderGuardActive({}), false);
     assert.equal(repoPlaceholderGuardActive({ VERCEL_ENV: "production" }), true);
+    assert.equal(repoPlaceholderGuardActive({ VERCEL_ENV: "production", REPO_POST_PLACEHOLDERS: "allow" }), true);
+    assert.equal(repoPlaceholderGuardActive({ REPO_POST_PLACEHOLDERS: "allow" }), false);
     assert.doesNotThrow(() => assertRepoPostsAllowed({ VERCEL_ENV: "preview" }));
-    assert.throws(() => assertRepoPostsAllowed({ VERCEL_ENV: "production" }), /\[needs Tareq/);
+    assert.throws(() => assertRepoPostsAllowed({ VERCEL_ENV: "production", REPO_POST_PLACEHOLDERS: "allow" }), /\[needs Tareq/);
+    assert.equal(hasTareqPlaceholder("[Needs Tareq: a scene]"), true);
+    assert.equal(hasTareqPlaceholder("[ needs Tareq: a scene]"), true);
+    assert.equal(hasTareqPlaceholder(`[\u00A0needs Tareq: a scene]`), true);
+    assert.equal(hasTareqPlaceholder("[Tareq: a scene]"), true);
+    assert.equal(hasTareqPlaceholder("needs Tareq without a bracket"), false);
+  });
+
+  it("hides drafts and future dates in production and keeps them on preview", () => {
+    const today = new Date("2026-12-01T12:00:00Z");
+    const earlier = new Date("2026-11-30T21:00:00Z");
+    assert.equal(repoPostListed({ date: "2026-12-01" }, { VERCEL_ENV: "production" }, today), true);
+    assert.equal(repoPostListed({ date: "2026-12-02" }, { VERCEL_ENV: "production" }, today), false);
+    assert.equal(repoPostListed({ date: "2026-12-01", draft: "true" }, { VERCEL_ENV: "production" }, today), false);
+    assert.equal(repoPostListed({ date: "2026-12-02", draft: "true" }, { VERCEL_ENV: "preview" }, today), true);
+    assert.equal(repoPostListed({ date: "2026-12-02", draft: "true" }, {}, today), true);
+    assert.equal(getRepoPosts({ env: { VERCEL_ENV: "production" }, now: earlier }).length, 0);
+    assert.equal(getRepoPosts({ env: { VERCEL_ENV: "preview" }, now: earlier }).length, 4);
+    assert.equal(getRepoPosts({ env: { VERCEL_ENV: "production" }, now: today }).length, 4);
+    const listed = getRepoPosts({ env: { VERCEL_ENV: "production" }, now: today });
+    const hidden = mergeRepoPosts(getPosts(), getRepoPosts({ env: { VERCEL_ENV: "production" }, now: earlier }));
+    assert.equal(listed.some((post) => post.slug === maturity), true);
+    assert.equal(hidden.some((post) => post.slug === maturity), false);
+    assert.equal(buildSitemap(hidden).some((entry) => entry.url?.includes(maturity)), false);
+    assert.equal(renderLlms(hidden).includes(maturity), false);
   });
 
   it("is invisible to the owner desk, the daily draft, and LinkedIn publishing", () => {

@@ -3,13 +3,12 @@ title: "قبل ما تنقل حمل عمل لمنطقة أزور شرق السع
 date: 2026-12-01
 description: "أزور شرق السعودية متاحة هلأ بالوصول المُدار، والوصول العام بالربع الأول من 2027. شو لازم تفحص لكل حمل قبل النقل: الخدمات ومناطق التوفر والـ DR والـ landing zone."
 lang: ar
-image: /posts/before-you-move-a-workload-to-saudi-arabia-east-ar.png
+image: /posts/before-you-move-a-workload-to-saudi-arabia-east-ar.jpg
 imageAlt: "رسم ثلاثي الأبعاد فاتح ولامع لشاحنة صغيرة محمّلة بخوادم تنتظر عند حاجز تفتيش، وعدسة مكبّرة تفحص حمولتها، وخلفها ثلاثة مبانٍ لمراكز بيانات على رمال قرب البحر والنخيل."
 seoTitle: "قبل ما تنقل حمل عمل لمنطقة أزور شرق السعودية: شو لازم تفحص أول"
 seoDescription: "أزور شرق السعودية متاحة هلأ بالوصول المُدار، والوصول العام بالربع الأول من 2027. شو لازم تفحص لكل حمل قبل النقل: الخدمات ومناطق التوفر والـ DR والـ landing zone."
 tag: "Platforms that survive reality"
 updatedAt: 2026-12-01
-pairSlug: before-you-move-a-workload-to-saudi-arabia-east
 mentions: "Microsoft Azure, Azure Saudi Arabia East, availability zones, Azure Policy, Microsoft Entra ID, Azure Private Link, Azure DNS, Azure Site Recovery"
 linkedinStatus: hold
 ---

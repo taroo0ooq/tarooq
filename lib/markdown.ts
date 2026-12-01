@@ -46,8 +46,8 @@ export function renderMarkdown(markdown: string, lang = "") {
       if (lines.every((line) => /^[-*] /.test(line))) {
         return `<ul>${lines.map((line) => `<li>${inline(line.replace(/^[-*] /, ""), lang)}</li>`).join("")}</ul>`;
       }
-      if (lines.every((line) => line.startsWith("> "))) {
-        const inner = lines.map((line) => inline(line.slice(2), lang)).join("<br>");
+      if (lines.every((line) => line === ">" || line.startsWith("> "))) {
+        const inner = lines.map((line) => inline(line === ">" ? "" : line.slice(2), lang)).join("<br>");
         return `<blockquote><p>${inner}</p></blockquote>`;
       }
       return `<p>${lines.map((line) => inline(line, lang)).join("<br>")}</p>`;

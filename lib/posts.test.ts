@@ -46,6 +46,9 @@ describe("markdown", () => {
     assert.match(english, /<p>After\.<\/p>/);
     const arabic = renderMarkdown("> [policy](https://example.com) in Entra ID.", "ar");
     assert.match(arabic, /<blockquote><p><a href="https:\/\/example\.com">\u2066policy\u2069<\/a> \u2066in Entra ID\u2069\.<\/p><\/blockquote>/);
+    const blank = renderMarkdown("> First\n>\n> Third");
+    assert.equal(blank, "<blockquote><p>First<br><br>Third</p></blockquote>");
+    assert.equal(renderMarkdown(">"), "<blockquote><p></p></blockquote>");
   });
 
   it("keeps an English phrase together inside Arabic", () => {

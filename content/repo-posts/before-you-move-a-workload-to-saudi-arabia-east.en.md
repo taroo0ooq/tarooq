@@ -3,13 +3,12 @@ title: "Before you move a workload to Saudi Arabia East: what to check first"
 date: 2026-12-01
 description: "Saudi Arabia East is in managed access now, public access in Q1 2027. What to check per workload first: services, zones, DR, landing zone, network, identity."
 lang: en
-image: /posts/before-you-move-a-workload-to-saudi-arabia-east-en.png
+image: /posts/before-you-move-a-workload-to-saudi-arabia-east-en.jpg
 imageAlt: "Light glossy isometric illustration of three small data centre buildings on a desert coastline with palm trees, linked by glowing lines, with a sealed crate on a ramp and a checklist with one item still unticked."
 seoTitle: "Before you move a workload to Saudi Arabia East: what to check first"
 seoDescription: "Saudi Arabia East is in managed access now, public access in Q1 2027. What to check per workload first: services, zones, DR, landing zone, network, identity."
 tag: "Platforms that survive reality"
 updatedAt: 2026-12-01
-pairSlug: before-you-move-a-workload-to-saudi-arabia-east
 mentions: "Microsoft Azure, Azure Saudi Arabia East, availability zones, Azure Policy, Microsoft Entra ID, Azure Private Link, Azure DNS, Azure Site Recovery"
 linkedinStatus: hold
 ---

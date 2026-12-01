@@ -5,7 +5,17 @@ import { comparePosts } from "./post-view";
 import { parseFrontmatter, type PostMeta } from "./posts";
 
 const repoPostsDir = path.join(process.cwd(), "content", "repo-posts");
-const placeholderPattern = /\[needs Tareq|\[TAREQ/;
+
+/**
+ * Case- and spacing-insensitive. Callers normalize non-breaking spaces first,
+ * because this pattern only sees ordinary whitespace.
+ */
+const placeholderPattern = /\[\s*needs\s+tareq|\[\s*tareq\b/i;
+
+export function hasTareqPlaceholder(text: string) {
+  const normalized = text.replace(/[\u00A0\u202F]/g, " ");
+  return placeholderPattern.test(normalized);
+}
 
 export function repoPostFileName(fileName: string) {
   const match = /^(.+)\.(en|ar)\.md$/.exec(fileName);
@@ -13,12 +23,32 @@ export function repoPostFileName(fileName: string) {
   return { slug: match[1], lang: match[2] };
 }
 
-function readRepoPost(fileName: string): PostMeta | null {
+/** UTC calendar day. A Riyadh build clock is fine; the comparison uses this UTC date. */
+export function utcDate(now = new Date()) {
+  return now.toISOString().slice(0, 10);
+}
+
+/**
+ * Production hides a repo post marked `draft: true` or dated after today.
+ * Preview and local builds keep it, so a draft can still be reviewed.
+ */
+export function repoPostListed(
+  post: { date: string; draft?: string },
+  env: NodeJS.ProcessEnv = process.env,
+  now = new Date(),
+) {
+  if (env.VERCEL_ENV !== "production") return true;
+  if (post.draft?.trim().toLowerCase() === "true") return false;
+  return post.date <= utcDate(now);
+}
+
+function readRepoPost(fileName: string, env: NodeJS.ProcessEnv, now: Date): PostMeta | null {
   const parsedName = repoPostFileName(fileName);
   if (!parsedName) return null;
   const raw = readFileSync(path.join(repoPostsDir, fileName), "utf8");
   const { data, body } = parseFrontmatter(raw);
   if (!data.title || !data.date) return null;
+  if (!repoPostListed({ date: data.date, draft: data.draft }, env, now)) return null;
   return {
     slug: parsedName.slug,
     title: data.title,
@@ -40,7 +70,9 @@ function readRepoPost(fileName: string): PostMeta | null {
   };
 }
 
-export function getRepoPosts() {
+export function getRepoPosts(options: { env?: NodeJS.ProcessEnv; now?: Date } = {}) {
+  const env = options.env ?? process.env;
+  const now = options.now ?? new Date();
   let names: string[] = [];
   try {
     names = readdirSync(repoPostsDir);
@@ -48,7 +80,7 @@ export function getRepoPosts() {
     return [];
   }
   return names
-    .map(readRepoPost)
+    .map((name) => readRepoPost(name, env, now))
     .filter((post): post is PostMeta => post != null)
     .sort((a, b) => comparePosts(a, b) || a.lang.localeCompare(b.lang));
 }
@@ -74,18 +106,21 @@ export function repoPlaceholderFiles() {
   }
   return names
     .filter((name) => name.endsWith(".md"))
-    .filter((name) => placeholderPattern.test(readFileSync(path.join(repoPostsDir, name), "utf8")))
+    .filter((name) => hasTareqPlaceholder(readFileSync(path.join(repoPostsDir, name), "utf8")))
     .sort();
 }
 
 /**
- * Production builds refuse an unfilled `[needs Tareq` line.
- * Preview deploys (and local checks, where VERCEL_ENV is unset) keep the line visible for review.
+ * Production always refuses an unfilled Tareq placeholder. `REPO_POST_PLACEHOLDERS=allow`
+ * cannot turn that off. The scan covers only `content/repo-posts`. It does not read
+ * `content/posts/*.mdx` or Supabase posts.
+ * Preview deploys, and local checks where `VERCEL_ENV` is unset, keep the line visible.
  */
 export function repoPlaceholderGuardActive(env: NodeJS.ProcessEnv = process.env) {
+  if (env.VERCEL_ENV === "production") return true;
   if (env.VERCEL_ENV === "preview") return false;
   if (env.REPO_POST_PLACEHOLDERS === "allow") return false;
-  return env.VERCEL_ENV === "production" || env.REPO_POST_PLACEHOLDERS === "enforce";
+  return env.REPO_POST_PLACEHOLDERS === "enforce";
 }
 
 export function assertRepoPostsAllowed(env: NodeJS.ProcessEnv = process.env) {
