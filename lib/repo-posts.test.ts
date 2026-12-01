@@ -14,6 +14,7 @@ import {
   mergeRepoPosts,
   repoPlaceholderFiles,
   repoPlaceholderGuardActive,
+  repoPostDateWarning,
   repoPostIsDraft,
   repoPostListed,
   riyadhCalendarDay,
@@ -177,6 +178,9 @@ describe("repo posts", () => {
     assert.equal(hasTareqPlaceholder(`[needs\u200D Tareq: a scene]`), true);
     assert.equal(hasTareqPlaceholder(`[\uFEFFTODO: Tareq]`), true);
     assert.equal(hasTareqPlaceholder("[Tareq Alghazzi](https://alghazzi.org)"), false);
+    assert.equal(hasTareqPlaceholder("[tareq](https://alghazzi.org)"), false);
+    assert.equal(hasTareqPlaceholder("[TAREQ"), true);
+    assert.equal(hasTareqPlaceholder("[TAREQ fill this in]"), true);
     assert.equal(hasTareqPlaceholder("needs Tareq without a bracket"), false);
   });
 
@@ -191,6 +195,18 @@ describe("repo posts", () => {
     assert.equal(repoPostListed({ date: "2026-12-01" }, { VERCEL_ENV: "production" }, stillNovember), false);
     assert.equal(repoPostListed({ date: "2026-12-02" }, { VERCEL_ENV: "production" }, today), false);
     assert.equal(repoPostListed({ date: "2026-13-01" }, { VERCEL_ENV: "production" }, today), false);
+    assert.equal(repoPostDateWarning("example.en.md", "2026-12-01"), null);
+    const invalidDate = repoPostDateWarning("example.en.md", "2026-13-01");
+    assert.match(invalidDate ?? "", /invalid date "2026-13-01"/);
+    const warnings: unknown[] = [];
+    const originalWarn = console.warn;
+    console.warn = (...args: unknown[]) => { warnings.push(args); };
+    try {
+      console.warn(invalidDate);
+    } finally {
+      console.warn = originalWarn;
+    }
+    assert.equal(warnings.length, 1);
     assert.equal(repoPostListed({ date: "2026-12-1" }, { VERCEL_ENV: "production" }, today), false);
     assert.equal(repoPostIsDraft(undefined), false);
     assert.equal(repoPostIsDraft("  false  "), false);

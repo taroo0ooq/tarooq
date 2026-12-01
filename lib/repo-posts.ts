@@ -10,8 +10,9 @@ const repoPostsDir = path.join(process.cwd(), "content", "repo-posts");
  * Case- and spacing-insensitive. Invisible characters are stripped before the match.
  * Matches a review marker, not a name link such as `[Tareq Alghazzi](...)`.
  * `needs` may be separated from `Tareq` by spaces, hyphens, or underscores.
+ * A bare `[Tareq` marker matches too, unless it is a normal markdown link.
  */
-const placeholderPattern = /\[\s*(?:needs[\s_-]+tareq|tareq\s*:|todo\s*:\s*tareq)/i;
+const placeholderPattern = /\[\s*(?:needs[\s_-]+tareq|tareq\s*:|todo\s*:\s*tareq)|\[\s*tareq\b(?![^\]\n]*\]\()/i;
 
 export function hasTareqPlaceholder(text: string) {
   const normalized = text
@@ -80,12 +81,20 @@ export function repoPostListed(
   return calendarOnOrBefore(day, riyadhCalendarDay(now));
 }
 
+/** A warning string for a date that is not a real YYYY-MM-DD. Valid dates return null. */
+export function repoPostDateWarning(fileName: string, date: string) {
+  if (parseCalendarDay(date)) return null;
+  return `content/repo-posts/${fileName} has an invalid date "${date}". Expected YYYY-MM-DD.`;
+}
+
 function readRepoPost(fileName: string, env: NodeJS.ProcessEnv, now: Date): PostMeta | null {
   const parsedName = repoPostFileName(fileName);
   if (!parsedName) return null;
   const raw = readFileSync(path.join(repoPostsDir, fileName), "utf8");
   const { data, body } = parseFrontmatter(raw);
   if (!data.title || !data.date) return null;
+  const dateWarning = repoPostDateWarning(fileName, data.date);
+  if (dateWarning) console.warn(dateWarning);
   if (!repoPostListed({ date: data.date, draft: data.draft }, env, now)) return null;
   return {
     slug: parsedName.slug,

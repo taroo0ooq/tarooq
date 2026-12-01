@@ -4,7 +4,7 @@ date: 2026-12-01
 description: "Saudi Arabia East is in managed access now, public access in Q1 2027. What to check per workload first: services, zones, DR, landing zone, network, identity."
 lang: en
 image: /posts/before-you-move-a-workload-to-saudi-arabia-east-en.jpg
-imageAlt: "Light glossy isometric illustration of three small data centre buildings on a desert coastline with palm trees, linked by glowing lines, with a sealed crate on a ramp and a checklist with one item still unticked."
+imageAlt: "Light glossy isometric illustration of a small truck loaded with servers waiting at a checkpoint barrier, a magnifying glass inspecting its cargo, and three data centre buildings on sand near the sea and palm trees."
 seoTitle: "Before you move a workload to Saudi Arabia East: what to check first"
 seoDescription: "Saudi Arabia East is in managed access now, public access in Q1 2027. What to check per workload first: services, zones, DR, landing zone, network, identity."
 tag: "Platforms that survive reality"
