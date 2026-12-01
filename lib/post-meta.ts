@@ -1,21 +1,21 @@
 import type { Metadata } from "next";
 import { getCopy } from "./copy";
 import { localizePath, type Locale } from "./locale";
-import { postCanonicalPath, postLanguage } from "./post-locale";
+import { pickPostForLocale, postCanonicalPath } from "./post-locale";
 import { absoluteImageUrl } from "./post-image";
-import { getPublishedPost } from "./published-posts";
-import { absoluteUrl, pageMetadata } from "./site";
+import { getPublishedPosts } from "./published-posts";
+import { pageMetadata } from "./site";
+import { postHreflangLanguages } from "./sitemap-data";
 
 export async function postMetadata(slug: string, locale: Locale): Promise<Metadata> {
-  const post = await getPublishedPost(slug);
+  const posts = await getPublishedPosts();
+  const post = pickPostForLocale(posts, slug, locale);
   if (!post) {
     return pageMetadata(localizePath(`/posts/${slug}`, locale), {
       title: getCopy(locale).ui.meta.postFallbackTitle,
     });
   }
   const path = postCanonicalPath(post.slug, post.lang);
-  const language = postLanguage(post.lang);
-  const canonical = absoluteUrl(path);
   const title = post.seoTitle || post.title;
   const description = post.seoDescription || post.description;
   const imageUrl = post.image ? absoluteImageUrl(post.image) : "";
@@ -33,10 +33,7 @@ export async function postMetadata(slug: string, locale: Locale): Promise<Metada
       ...(image ? { twitter: { images: image } } : {}),
     },
     {
-      languages: {
-        [language]: canonical,
-        "x-default": canonical,
-      },
+      languages: postHreflangLanguages(post, posts),
     },
   );
 }

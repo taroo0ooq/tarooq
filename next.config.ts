@@ -1,5 +1,10 @@
 import type { NextConfig } from "next";
 import { securityHeaders } from "./lib/content-security";
+import { assertRepoPostsAllowed } from "./lib/repo-posts";
+
+assertRepoPostsAllowed();
+
+const postContent = ["./content/posts/**/*", "./content/repo-posts/**/*"];
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
@@ -47,13 +52,13 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/": ["./content/person-jsonld.json"],
     "/ar": ["./content/person-jsonld.json"],
-    "/llms.txt": ["./content/llms.txt"],
+    "/llms.txt": ["./content/llms.txt", "./content/repo-posts/**/*"],
     "/opengraph-image": ["./public/personal-image.jpg"],
-    "/posts": ["./content/posts/**/*"],
-    "/posts/[slug]": ["./content/posts/**/*"],
-    "/ar/posts": ["./content/posts/**/*"],
-    "/ar/posts/[slug]": ["./content/posts/**/*"],
-    "/sitemap.xml": ["./content/posts/**/*"],
+    "/posts": postContent,
+    "/posts/[slug]": postContent,
+    "/ar/posts": postContent,
+    "/ar/posts/[slug]": postContent,
+    "/sitemap.xml": postContent,
   },
 };
 
