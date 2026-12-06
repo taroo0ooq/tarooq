@@ -1030,6 +1030,12 @@ html[data-theme="light"] .cert-tip {
 .prose h2 { font-size: 1.8rem; }
 .prose a { color: var(--purple-ink); font-weight: 700; }
 .prose ul { padding-inline-start: 1.2rem; }
+.prose blockquote {
+  margin: 1.5rem 0;
+  padding-inline-start: 1rem;
+  border-inline-start: 3px solid var(--purple);
+}
+.prose blockquote p { margin: 0; }
 
 .article-ar .prose {
   font-family: var(--font-arabic), "Readex Pro", "Noto Naskh Arabic", "Segoe UI", Tahoma, sans-serif;
@@ -1039,6 +1045,7 @@ html[data-theme="light"] .cert-tip {
   unicode-bidi: isolate;
 }
 .article-ar .prose p,
+.article-ar .prose blockquote p,
 .article-ar .prose li {
   unicode-bidi: plaintext;
 }
