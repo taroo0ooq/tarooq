@@ -157,9 +157,14 @@ describe("repo posts", () => {
       for (const rule of forbidden) {
         assert.equal(rule.pattern.test(raw), false, `${name} ${rule.name}`);
       }
-      assert.equal((body.match(/\[needs Tareq/g) || []).length, name.startsWith(region) ? 1 : 0);
+      assert.equal((body.match(/\[needs Tareq/g) || []).length, 1);
     }
-    assert.deepEqual(repoPlaceholderFiles(), [`${region}.ar.md`, `${region}.en.md`]);
+    assert.deepEqual(repoPlaceholderFiles(), [
+      `${region}.ar.md`,
+      `${region}.en.md`,
+      `${maturity}.ar.md`,
+      `${maturity}.en.md`,
+    ]);
     assert.equal(repoPlaceholderGuardActive({ VERCEL_ENV: "preview" }), false);
     assert.equal(repoPlaceholderGuardActive({}), false);
     assert.equal(repoPlaceholderGuardActive({ VERCEL_ENV: "production" }), true);
