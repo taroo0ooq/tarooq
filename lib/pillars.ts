@@ -12,6 +12,8 @@ const assigned: Record<string, PillarId> = {
   "2026-10-22-syrian-talent-needs-a-path": "talent",
   "2026-10-21-syrias-digital-systems": "regional",
   "2026-10-20-kubernetes-isnt-cloud": "talent",
+  "cloud-maturity-not-migration-volume": "regional",
+  "before-you-move-a-workload-to-saudi-arabia-east": "platforms",
   "sdaia-ai-ethics-badge-evidence-pack": "ai",
 };
 

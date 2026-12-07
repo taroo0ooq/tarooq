@@ -12,17 +12,17 @@ mentions: "Saudi Data and AI Authority (SDAIA), Ministry of Hajj and Umrah, Nusu
 linkedinStatus: hold
 ---
 
-An AI ethics badge is not a logo you apply for and then place on the page. It is a review of records. If the platform cannot open them, the conversation stops.
+An AI ethics badge is not a logo you apply for and then place on the page. It is a review of records.
 
-The Ministry of Hajj and Umrah says its Nusuk AI service, a digital assistant for pilgrims, was awarded the AI Ethics Seal by the Saudi Data and Artificial Intelligence Authority (SDAIA). The Ministry describes the assistant as answering Islamic rulings from official sources and a knowledge base built around the most frequently asked questions and official fatwas. That is the Ministry's account, on its [news page](https://haj.gov.sa/en/Media-Center/Ministry-News/2026/Ministry-of-Hajj-and-Umrah-Earns-AI-Ethics-Seal-for-Nusuk-AI-Service). The page does not state a badge level, and this note does not guess one.
+The Ministry of Hajj and Umrah says its Nusuk AI service, a digital assistant for pilgrims, was awarded the AI Ethics Seal by the Saudi Data and Artificial Intelligence Authority (SDAIA). The Ministry describes the assistant as answering Islamic rulings from official sources and a knowledge base built around the most frequently asked questions and official fatwas. That is the Ministry's account, on its [news page](https://haj.gov.sa/en/Media-Center/Ministry-News/2026/Ministry-of-Hajj-and-Umrah-Earns-AI-Ethics-Seal-for-Nusuk-AI-Service). The page does not state a badge level.
 
-An assistant that cannot show its records cannot keep a badge. The records come from the platform, not from a workshop the week before a review.
+The badge lasts a year and is then re-evaluated. Records the platform cannot open are not there for that review. The records come from the platform.
 
 [needs Tareq: a short scene, in your words, where an assistant was already giving good answers and a senior person asked who owns this answer, where it came from, and whether last month's reviewed answers could be opened. Sector only. No client, employer, date, or figure. Remove this line if you would rather not add one.]
 
 ## What the badge is, and what SDAIA actually publishes
 
-An SDAIA AI ethics badge is an optional digital badge. The entity registers on the National Data Governance Platform, completes a questionnaire, and uploads documents for review. A specialised SDAIA committee sets one of five levels, from Aware to Visionary, and the badge is valid for one year before it is re-evaluated. SDAIA's own name for it is the AI Ethics Incentive Badge. The word on the Ministry's English page, quoted above, is the same award.
+An SDAIA AI ethics badge is an optional digital badge. The entity registers on the National Data Governance Platform, completes a questionnaire, and uploads documents for review. A specialised SDAIA committee sets one of five levels, from Aware to Visionary, and the badge is valid for one year before it is re-evaluated. SDAIA's own name for it is the AI Ethics Incentive Badge. The Ministry's English page, quoted above, uses its own wording for what appears to be the same badge.
 
 [AI Market Regulation Tools](https://sdaia.gov.sa/en/MediaCenter/KnowledgeCenter/ResearchLibrary/AIMarketGovernanceTools.pdf) (SDAIA-P120, version 1, May 2025) names the four evaluation sections: product information, including the description and the data sources; customer information; a risk assessment of potential risks and impact on society; and the documents uploaded for audit. It publishes no list of those documents per level. Aware is early adoption of the principles. Adoptive is an initial commitment, with room to improve. Conformative, spelled that way in the PDF, is a methodical application. Assured is advanced practice. Visionary is the highest level.
 
@@ -34,7 +34,7 @@ The five-part pack below is a way to organise the evidence, mapped to wording SD
 
 SDAIA publishes the principles and the process, not a document list per level, so treat this as a practical pack mapped to those principles: an inventory entry with a named owner, a list of approved knowledge sources, logs of answers with a recorded human review, evaluation that runs before each release and on a schedule, and a tested route to a person. Keep each one current, because the badge is renewed after a year.
 
-For any assistant, can you open each of these today, without asking the person who built it?
+Can you open each of these today, without asking the builder?
 
 ### An inventory entry with a named owner
 
@@ -64,13 +64,13 @@ Principle 7, Plan and Design, says to "build and design a human-controlled AI sy
 
 ## DRAFT: if the Responsible AI Policy lands
 
-This section is a draft. SDAIA placed a Responsible AI Policy on [Istitlaa](https://istitlaa.ncc.gov.sa/ar/Transportation/NDMO/ResponsibleAIPolicy/Pages/default.aspx). The [consultation page](https://eparticipation.my.gov.sa/en/e-consultations/consultations/legal/legal-consultation-67407/) lists the project status as Finished. What follows is that consultation text, not a final regulation. Check SDAIA's current text before you rely on it.
+This section is a draft. SDAIA placed a Responsible AI Policy on [Istitlaa](https://istitlaa.ncc.gov.sa/ar/Transportation/NDMO/ResponsibleAIPolicy/Pages/default.aspx). The [consultation page](https://eparticipation.my.gov.sa/en/e-consultations/consultations/legal/legal-consultation-67407/) lists Consultation Status as Results, and the time period as 03/04/2026 - 07/06/2026. What follows is that consultation text, not a final regulation. Check SDAIA's current text before you rely on it.
 
 As drafted, public, private, and non-profit entities apply for badges, awarded by compliance, maturity, and risk, in five grades: واعي, متبني, ملتزم, موثوق, and رائد (clause 6.8), the same order as Aware, Adoptive, Conformative, Assured, and Visionary. Renewal is yearly, or when the compliance level changes.
 
 As drafted, a system the text classes as high risk obtains at least موثوق, Assured (clause 7.2.2). Limited risk obtains at least ملتزم, Conformative (clause 7.2.3). For minimal or no risk, the draft prefers واعي, Aware, as a minimum (clause 7.2.4). SDAIA sets the tiers and decides which applications are sensitive. The draft does not say an assistant is high risk. Do not assume either way.
 
-As drafted, a high-risk system is released only after safety reports and technical safety test results are submitted and approved by SDAIA (clause 7.8). The text also describes an annual third-party audit SDAIA approves (clause 8.5), periodic safety reports (clause 8.7), and safety tests before deployment of a high-risk system or a version of it (clause 8.8): every language the system uses, protections after deployment, real-time monitoring of inputs and outputs, updated reports, and a roles-and-responsibilities matrix in the periodic reports.
+As drafted, a high-risk system is released only after safety reports and technical safety test results are submitted and approved by SDAIA (clause 7.8). The text also describes an annual third-party audit SDAIA approves (clause 8.5), periodic safety reports (clause 8.7), and safety tests before deployment of a high-risk system or a version of it (clause 8.8): every language the system uses, protections after deployment, real-time monitoring of inputs and outputs, and updated reports. A separate roles section, with no clause number, calls for a roles-and-responsibilities matrix in the periodic safety reports.
 
 ## Keeping the badge: the pack is a habit, not a folder
 
