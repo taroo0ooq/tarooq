@@ -74,6 +74,7 @@ export function blogPostingLd(post: {
   image?: string;
   tag?: string;
   updatedAt?: string | null;
+  mentions?: string | null;
 }) {
   const postLocale = post.lang === "ar" ? "ar" : "en";
   const postUrl = absoluteUrl(postCanonicalPath(post.slug, post.lang));
@@ -99,5 +100,11 @@ export function blogPostingLd(post: {
     const image = absoluteImageUrl(post.image);
     if (image) data.image = image;
   }
+  const mentions = (post.mentions ?? "")
+    .split(",")
+    .map((name) => name.trim())
+    .filter((name) => name.length > 0)
+    .map((name) => ({ "@type": "Thing", name }));
+  if (mentions.length > 0) data.mentions = mentions;
   return data;
 }

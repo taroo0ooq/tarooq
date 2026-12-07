@@ -12,6 +12,7 @@ const assigned: Record<string, PillarId> = {
   "2026-10-22-syrian-talent-needs-a-path": "talent",
   "2026-10-21-syrias-digital-systems": "regional",
   "2026-10-20-kubernetes-isnt-cloud": "talent",
+  "sdaia-ai-ethics-badge-evidence-pack": "ai",
 };
 
 export function isPillarId(value: string | undefined): value is PillarId {
