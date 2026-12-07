@@ -12,6 +12,14 @@ function contactHref(locale: Locale, topic: string) {
   return `${localizePath("/contact", locale)}?topic=${encodeURIComponent(topic)}`;
 }
 
+function BookingLink({ href, label }: { href: string; label: string }) {
+  return (
+    <a className="btn btn-ghost" href={href} target="_blank" rel="noopener noreferrer">
+      {label}
+    </a>
+  );
+}
+
 export function BusinessPage({ locale }: { locale: Locale }) {
   const { businessPage, offers } = getCopy(locale);
   const text = (value: string) => tx(locale, value);
@@ -35,11 +43,7 @@ export function BusinessPage({ locale }: { locale: Locale }) {
               <Link className="btn" href={contactHref(locale, "conversation")}>
                 {text(businessPage.cta)}
               </Link>
-              {booking ? (
-                <a className="btn btn-ghost" href={booking}>
-                  {text(businessPage.book)}
-                </a>
-              ) : null}
+              {booking ? <BookingLink href={booking} label={text(businessPage.book)} /> : null}
               <Link className="btn btn-ghost" href="#how">
                 {text(businessPage.seeHow)}
               </Link>
@@ -253,11 +257,7 @@ export function BusinessPage({ locale }: { locale: Locale }) {
             <Link className="btn" href={contactHref(locale, "conversation")}>
               {text(businessPage.cta)}
             </Link>
-            {booking ? (
-              <a className="btn btn-ghost" href={booking}>
-                {text(businessPage.book)}
-              </a>
-            ) : null}
+            {booking ? <BookingLink href={booking} label={text(businessPage.book)} /> : null}
             <Link className="btn btn-ghost" href={posts}>
               {text(businessPage.readHow)}
             </Link>

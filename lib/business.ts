@@ -3,9 +3,9 @@ import path from "node:path";
 
 /**
  * Intro-call page. The button renders only when BOOKING_ENABLED is true.
- * Leave it false until that Cal.com page has been checked.
+ * The page is live: a 30-minute intro call, Sunday to Thursday, 10:00 to 17:00 Asia/Riyadh.
  */
-export const BOOKING_ENABLED = false;
+export const BOOKING_ENABLED = true;
 export const BOOKING_URL = "https://cal.com/tareq-alghazzi/intro-call";
 
 /** Old contact query ids keep working. They are not shown as extra topics. */

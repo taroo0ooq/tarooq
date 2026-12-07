@@ -4,7 +4,7 @@ import { describe, it } from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { BusinessPage } from "../components/pages/BusinessPage.tsx";
-import { BOOKING_ENABLED, resolveTopicId } from "./business.ts";
+import { BOOKING_ENABLED, BOOKING_URL, resolveTopicId } from "./business.ts";
 import * as ar from "./content.ar.ts";
 import * as en from "./content.ts";
 
@@ -32,13 +32,21 @@ describe("business page html", () => {
       assert.match(html, /ProfessionalService/);
       assert.match(html, /"@type":"Service"/);
       assert.equal((html.match(/"@type":"Service"/g) ?? []).length, 8);
-      if (!BOOKING_ENABLED) assert.equal(html.includes("cal.com"), false);
+      const bookingLinks = html.match(/<a class="btn btn-ghost" href="[^"]+" target="_blank" rel="noopener noreferrer">/g) ?? [];
+      assert.equal(bookingLinks.length, 2);
+      assert.equal(html.includes(`href="${BOOKING_URL}"`), true);
+      assert.equal(html.split(BOOKING_URL).length - 1, 2);
+      const jsonLd = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+      assert.ok(jsonLd);
+      assert.equal(jsonLd[1].includes("cal.com"), false);
       if (locale === "en") {
         assert.match(html, /Start a conversation/);
+        assert.match(html, /Book a 30-minute intro call/);
         assert.match(html, /What work does this practice take on/);
         assert.match(html, /\/posts\/2026-11-05-your-landing-zone-needs-a-working-exception-path/);
       } else {
         assert.match(html, /ابدأ محادثة/);
+        assert.match(html, /احجز مكالمة تعريفية من 30 دقيقة/);
         assert.match(html, /شو بقبل أشتغل فيه/);
         assert.equal(html.includes("أزور"), false);
         assert.equal(html.includes("/posts/2026-"), false);
@@ -52,7 +60,8 @@ describe("business page html", () => {
     assert.equal(resolveTopicId("resilience"), "security");
     assert.equal(resolveTopicId("conversation"), "conversation");
     assert.equal(resolveTopicId(undefined), undefined);
-    assert.equal(BOOKING_ENABLED, false);
+    assert.equal(BOOKING_ENABLED, true);
+    assert.equal(BOOKING_URL, "https://cal.com/tareq-alghazzi/intro-call");
   });
 
   it("keeps the address out of the server component sources", () => {
