@@ -1,4 +1,5 @@
 import { pillars } from "./content";
+import { getCopy } from "./copy";
 import { localizePath, type Locale } from "./locale";
 import { personId, websiteId } from "./person-schema";
 import { pillarForSlug } from "./pillars";
@@ -63,6 +64,61 @@ export function pageBreadcrumbs(
   ];
   if (extra) items.push(extra);
   return breadcrumbList(items);
+}
+
+export function businessPageLd(locale: Locale) {
+  const copy = getCopy(locale);
+  const arabic = locale === "ar";
+  const path = localizePath("/business", locale);
+  const url = absoluteUrl(path);
+  const crumbs = pageBreadcrumbs(locale, "business", {
+    home: copy.ui.nav.home,
+    current: copy.ui.nav.business,
+  });
+  const { "@context": _context, ...crumbList } = crumbs;
+  const service = {
+    "@type": "ProfessionalService",
+    "@id": `${url}#service`,
+    name: arabic
+      ? "طارق الغزي، استشارات مستقلة في Cloud وAI والأمن"
+      : "Tareq Al-Ghazzi, independent advisory on cloud, AI and security",
+    url,
+    inLanguage: arabic ? "ar" : "en",
+    description: copy.businessPage.metaDescription,
+    provider: { "@id": personId },
+    founder: { "@id": personId },
+    isPartOf: { "@id": websiteId },
+    serviceType: arabic
+      ? ["استشارات Cloud", "استشارات AI", "استشارات الأمن", "التقييم"]
+      : ["Cloud platform advisory", "Governed AI advisory", "Security advisory", "Assessment"],
+    areaServed: [
+      { "@type": "Country", name: "Saudi Arabia" },
+      { "@type": "Place", name: "Middle East and North Africa" },
+    ],
+    availableLanguage: ["English", "Arabic"],
+    location: {
+      "@type": "Place",
+      address: {
+        "@type": "PostalAddress",
+        addressLocality: arabic ? "الرياض" : "Riyadh",
+        addressCountry: "SA",
+      },
+    },
+    hasOfferCatalog: {
+      "@type": "OfferCatalog",
+      name: arabic ? "أعمال الاستشارة" : "Advisory work",
+      itemListElement: copy.offers.map((offer) => ({
+        "@type": "Service",
+        name: offer.title,
+        description: offer.summary,
+        provider: { "@id": personId },
+      })),
+    },
+  };
+  return {
+    "@context": "https://schema.org",
+    "@graph": [service, { "@type": "Person", "@id": personId }, { "@type": "WebSite", "@id": websiteId }, crumbList],
+  };
 }
 
 export function blogPostingLd(post: {
