@@ -21,6 +21,7 @@ export type PostMeta = {
   seoDescription: string;
   tag: string;
   updatedAt: string;
+  mentions?: string;
 };
 
 const postsDir = path.join(process.cwd(), "content", "posts");
