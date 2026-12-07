@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { personId, websiteId } from "./person-schema.ts";
-import { blogPostingLd, jsonLdScript, pageBreadcrumbs } from "./structured-data.ts";
+import { blogPostingLd, businessPageLd, jsonLdScript, pageBreadcrumbs } from "./structured-data.ts";
 
 const supabaseImage = "https://edbgctmcyinzrectewel.supabase.co/storage/v1/object/public/post-images/covers/vmware.png";
 
@@ -112,5 +112,35 @@ describe("structured data", () => {
     assert.equal(html.includes("\u2028"), false);
     assert.match(html, /\\u003c\/script\\u003e\\u003cscript\\u003ealert\(1\)\\u003c\/script\\u003e/);
     assert.match(html, /a \\u0026 b \\u003e c/);
+  });
+
+  it("describes the business practice as eight services and nothing priced", () => {
+    for (const locale of ["en", "ar"] as const) {
+      const graph = businessPageLd(locale);
+      const json = JSON.stringify(graph);
+      assert.equal(graph["@graph"][0]["@type"], "ProfessionalService");
+      assert.equal(graph["@graph"][0]["@id"], locale === "ar" ? "https://alghazzi.org/ar/business#service" : "https://alghazzi.org/business#service");
+      assert.deepEqual(graph["@graph"][0].provider, { "@id": personId });
+      assert.deepEqual(graph["@graph"][0].isPartOf, { "@id": websiteId });
+      const services = graph["@graph"][0].hasOfferCatalog.itemListElement;
+      assert.equal(services.length, 8);
+      assert.equal(services.every((item) => item["@type"] === "Service" && item.name && item.description), true);
+      const crumbs = graph["@graph"].find((node) => node["@type"] === "BreadcrumbList");
+      assert.ok(crumbs && "itemListElement" in crumbs);
+      assert.equal(json.includes("FAQPage"), false);
+      assert.equal(json.includes("Mobiz"), false);
+      assert.equal(json.includes("\u2014"), false);
+      assert.equal(json.includes("contact@alghazzi.org"), false);
+      assert.equal(json.includes("cal.com"), false);
+      assert.equal(json.includes("worksFor"), false);
+      assert.equal(json.includes("sameAs"), false);
+      assert.equal(json.includes("aggregateRating"), false);
+      assert.equal(json.includes("priceRange"), false);
+      assert.equal(json.includes("\"Offer\""), false);
+      for (const crumb of crumbs.itemListElement) {
+        assert.equal(typeof crumb.name, "string");
+        assert.ok(crumb.name.length > 0);
+      }
+    }
   });
 });

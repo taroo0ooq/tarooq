@@ -50,13 +50,43 @@ describe("certifications", () => {
   });
 });
 
-describe("Mobiz separation", () => {
-  it("points to Business quietly and drops the endorsement disclaimer", () => {
+describe("Business practice", () => {
+  it("frames an independent practice and keeps the employer off this page", () => {
     assert.equal(en.profile.availability, "My own practice is on the Business page.");
     assert.equal(ar.profile.availability, "ممارستي الخاصة موضحة في صفحة الأعمال.");
-    assert.equal(en.businessPage.model, "Mobiz is my employer. Nothing here describes Mobiz clients or Mobiz work.");
-    assert.equal(ar.businessPage.model, "Mobiz هو جهة عملي. لا شيء هنا يصف عملاء Mobiz أو عمل Mobiz.");
-    assert.match(en.businessPage.audience, /Head of Cloud Services, MENA at Mobiz IT/);
+    assert.equal(en.businessPage.title, "Cloud, AI and security, assessed before they're built.");
+    assert.equal(en.businessPage.subline, "I start with the gaps, then I design the architecture and the controls. I stay with the design while a trusted partner builds it.");
+    assert.equal(ar.businessPage.title, "Cloud وAI والأمن، بيتقيّموا قبل ما ينبنوا.");
+    assert.equal(ar.businessPage.subline, "ببلّش بالنواقص، بعدين بصمّم الهندسة والضوابط. بضلّ مع التصميم وشريك موثوق بيتولّى البناء.");
+    assert.equal(en.ui.meta.businessTitle, "Cloud, AI and Security Advisory for Regulated MENA | Tareq Al-Ghazzi");
+    assert.equal(ar.ui.meta.businessTitle, "استشارات cloud وAI والأمن للمؤسسات الخاضعة للتنظيم | طارق الغزي");
+    assert.match(en.businessPage.metaDescription, /Independent assessment, architecture and design authority/);
+    assert.match(ar.businessPage.metaDescription, /تقييم مستقل وهندسة/);
+    assert.equal(en.offers.length, 8);
+    assert.deepEqual(en.offers.map((offer) => offer.id), ar.offers.map((offer) => offer.id));
+    assert.deepEqual(
+      en.offers.map((offer) => offer.id),
+      ["assessment", "security", "ai", "architecture", "migration", "finops", "diligence", "advisory"],
+    );
+    assert.match(JSON.stringify(en.offers), /SAMA, NCA and SDAIA/);
+    assert.match(JSON.stringify(en.offers), /This is not a certification, an official audit or legal advice/);
+    assert.match(JSON.stringify(ar.offers), /هاد مو شهادة، ومو تدقيق رسمي، ومو استشارة قانونية/);
+    assert.match(JSON.stringify(en.offers), /November 2026/);
+    assert.match(JSON.stringify(en.offers), /Q1 2027/);
+    assert.equal(en.topics.some((topic) => topic.id === "strategy" || topic.id === "resilience" || topic.id === "landing"), false);
+    assert.equal(en.businessPage.posts.length, 3);
+    const page = JSON.stringify({
+      en: { businessPage: en.businessPage, offers: en.offers, topics: en.topics, business: en.ui.business, title: en.ui.meta.businessTitle, description: en.businessPage.metaDescription },
+      ar: { businessPage: ar.businessPage, offers: ar.offers, topics: ar.topics, business: ar.ui.business, title: ar.ui.meta.businessTitle, description: ar.businessPage.metaDescription },
+    });
+    assert.equal(page.includes("Mobiz"), false);
+    assert.equal(page.includes("\u2014"), false);
+    assert.equal(page.includes("\u2013"), false);
+    assert.equal(page.includes("contact@alghazzi.org"), false);
+    assert.equal(page.includes("أزور"), false);
+    assert.equal(page.includes("FAQ"), false);
+    assert.equal(/\blive\b/i.test(page), false);
+    assert.equal(/\bGA\b/.test(page), false);
     const bundled = JSON.stringify({ en, ar });
     for (const phrase of ["doesn't endorse", "does not endorse", "names no Mobiz", "I'll say if the work is mine", "لا يتبن"]) {
       assert.equal(bundled.includes(phrase), false, phrase);

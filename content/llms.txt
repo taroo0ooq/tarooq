@@ -21,7 +21,7 @@ Canonical LinkedIn: https://www.linkedin.com/in/tareq-alghazzi
 
 ## Key pages
 - [Home and story](https://alghazzi.org): who he is, his approach, and his full career record.
-- [Business](https://alghazzi.org/business): his own independent practice, separate from his employment at Mobiz IT. It doesn't describe Mobiz clients or Mobiz work.
+- [Business](https://alghazzi.org/business) (Arabic: https://alghazzi.org/ar/business): his own independent practice. Advisory and architecture across cloud, AI, security and assessment. He recommends a trusted implementation partner for the build and stays on as design authority. It names no employers, clients or partners.
 - [Posts](https://alghazzi.org/posts): his writing on cloud platforms, governance and AI.
 {{posts}}
 - [For you](https://alghazzi.org/for-you): learning links across major cloud and AI platforms.

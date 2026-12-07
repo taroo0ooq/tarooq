@@ -1,12 +1,14 @@
 import { ContactForm } from "@/components/ContactForm";
 import { JsonLd } from "@/components/JsonLd";
 import { tx } from "@/components/RichText";
+import { resolveTopicId } from "@/lib/business";
 import { getCopy } from "@/lib/copy";
 import type { Locale } from "@/lib/locale";
 import { pageBreadcrumbs } from "@/lib/structured-data";
 
 export function ContactPage({ locale, initialTopic }: { locale: Locale; initialTopic?: string }) {
   const { profile, topics, ui } = getCopy(locale);
+  const topic = resolveTopicId(initialTopic);
   const text = (value: string) => tx(locale, value);
   return (
     <section className="contact">
@@ -26,7 +28,7 @@ export function ContactPage({ locale, initialTopic }: { locale: Locale; initialT
           </p>
         </div>
         <div>
-          <ContactForm key={initialTopic ?? "conversation"} locale={locale} topics={topics} initialTopic={initialTopic} copy={ui.form} />
+          <ContactForm key={topic ?? "conversation"} locale={locale} topics={topics} initialTopic={topic} copy={ui.form} />
           <p className="next-note">
             <strong>{ui.contact.nextLabel}</strong>
             {text(ui.contact.next)}

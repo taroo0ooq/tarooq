@@ -5,9 +5,13 @@ import { pageMetadata } from "@/lib/site";
 
 const copy = getCopy("ar");
 
+const title = copy.ui.meta.businessTitle;
+
 export const metadata: Metadata = pageMetadata("/ar/business", {
-  title: copy.ui.meta.businessTitle,
-  description: copy.businessPage.audience,
+  title: { absolute: title },
+  description: copy.businessPage.metaDescription,
+  openGraph: { title },
+  twitter: { title },
 });
 
 export default function Page() {

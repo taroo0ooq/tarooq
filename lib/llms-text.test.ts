@@ -18,7 +18,13 @@ describe("llms.txt", () => {
     assert.equal(text.includes("{{posts}}"), false);
     assert.match(text, /\[Syria's digital systems\]\(https:\/\/alghazzi\.org\/posts\/2026-10-21-syrias-digital-systems\) \(English\)\./);
     assert.match(text, /\[معرفة Kubernetes لا تعني معرفة السحابة\]\(https:\/\/alghazzi\.org\/ar\/posts\/2026-10-20-kubernetes-isnt-cloud\) \(Arabic\)\./);
-    assert.match(text, /his own independent practice, separate from his employment at Mobiz IT/);
+    const businessLine = text.split("\n").find((line) => line.includes("https://alghazzi.org/business"));
+    assert.ok(businessLine);
+    assert.match(businessLine, /his own independent practice/);
+    assert.match(businessLine, /design authority/);
+    assert.equal(businessLine.includes("Mobiz"), false);
+    assert.equal(businessLine.includes("\u2014"), false);
+    assert.equal(businessLine.includes("contact@alghazzi.org"), false);
     const newer = renderLlms([
       ...sample,
       { title: "A newer note", slug: "2026-10-22-vmware-to-cloud-migration-path", lang: "", date: "2026-10-22" },
