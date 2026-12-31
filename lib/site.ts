@@ -58,10 +58,12 @@ export function shareMetadata(image: (typeof shareImages)[keyof typeof shareImag
   };
 }
 
-export function homeMetadata(locale: Locale, shareTitle: string, description: string): Metadata {
+export function homeMetadata(locale: Locale, homeTitle: string, shareTitle: string, description: string): Metadata {
   const image = locale === "ar" ? shareImages.homeAr : shareImages.homeEn;
   const share = shareMetadata(image);
   return pageMetadata(locale === "ar" ? "/ar" : "/", {
+    // homeTitle already includes the site name; absolute skips the layout template.
+    title: { absolute: homeTitle },
     description,
     openGraph: {
       type: "profile",

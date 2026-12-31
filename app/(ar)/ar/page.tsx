@@ -5,7 +5,7 @@ import { homeMetadata } from "@/lib/site";
 
 const copy = getCopy("ar");
 
-export const metadata: Metadata = homeMetadata("ar", copy.ui.meta.shareTitle, copy.profile.deck);
+export const metadata: Metadata = homeMetadata("ar", copy.ui.meta.homeTitle, copy.ui.meta.shareTitle, copy.profile.deck);
 
 export default function Page() {
   return <HomePage locale="ar" />;
