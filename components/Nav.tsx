@@ -32,12 +32,20 @@ export function Nav({
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [hash, setHash] = useState("");
+  const [search, setSearch] = useState("");
   const bare = stripLocale(pathname);
   const home = localizePath("/", locale);
   const switched = languageSwitch(pathname, hash);
+  const switchedHref =
+    (stripLocale(pathname) === "/posts" || stripLocale(pathname) === "/posts/") && search
+      ? `${switched.href}${search}`
+      : switched.href;
 
   useEffect(() => {
-    const read = () => setHash(window.location.hash);
+    const read = () => {
+      setHash(window.location.hash);
+      setSearch(window.location.search);
+    };
     read();
     window.addEventListener("hashchange", read);
     window.addEventListener("popstate", read);
@@ -91,7 +99,7 @@ export function Nav({
         ))}
       </nav>
       <div className="nav-tools">
-        <a className="lang-switch" href={switched.href} hrefLang={switched.hrefLang} lang={switched.hrefLang} aria-label={switched.ariaLabel}>
+        <a className="lang-switch" href={switchedHref} hrefLang={switched.hrefLang} lang={switched.hrefLang} aria-label={switched.ariaLabel}>
           {switched.label}
         </a>
         <ThemeToggle darkLabel={darkLabel} lightLabel={lightLabel} />

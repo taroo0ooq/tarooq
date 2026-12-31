@@ -20,6 +20,44 @@ export const defaultShareImage = {
   height: 630,
 } as const;
 
+export const shareImages = {
+  homeEn: {
+    url: "/og/home-en-v1.png",
+    width: 1200,
+    height: 630,
+    type: "image/png",
+    alt: "Tareq Al-Ghazzi. Head of Cloud Services, MENA. Cloud platforms that survive reality.",
+  },
+  homeAr: {
+    url: "/og/home-ar-v1.png",
+    width: 1200,
+    height: 630,
+    type: "image/png",
+    alt: "طارق الغزي. أبني منصات سحابية تصمد في الواقع.",
+  },
+  businessEn: {
+    url: "/og/business-en-v1.png",
+    width: 1200,
+    height: 630,
+    type: "image/png",
+    alt: "Work I take on directly. Regional strategy, landing zones, and security and resilience, then handover.",
+  },
+  businessAr: {
+    url: "/og/business-ar-v1.png",
+    width: 1200,
+    height: 630,
+    type: "image/png",
+    alt: "عمل أقوم به بنفسي. استراتيجية إقليمية، وLanding zones، والأمن والمرونة ثم التسليم.",
+  },
+} as const;
+
+export function shareMetadata(image: (typeof shareImages)[keyof typeof shareImages]) {
+  return {
+    openGraph: { images: [image] },
+    twitter: { images: [image.url] },
+  };
+}
+
 type PageMetadataOptions = {
   languages?: Record<string, string>;
 };

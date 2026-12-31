@@ -39,8 +39,19 @@ function blank() {
     linkPlacement: "comment" as "text" | "comment",
     firstComment: "",
     documentTitle: "",
+    topic: "",
+    secondaryTopic: "",
   };
 }
+
+const topicChoices = [
+  { id: "", label: "No topic" },
+  { id: "cloud", label: "Cloud" },
+  { id: "saudi-regulation", label: "Saudi regulation" },
+  { id: "ai", label: "AI" },
+  { id: "syria", label: "Syria" },
+  { id: "talent", label: "Teams and talent" },
+] as const;
 
 function riyadhInput(iso: string | null) {
   if (!iso) return "";
@@ -127,6 +138,8 @@ export function OwnerDesk({ initialPosts, linkedin, loadError, notice }: DeskPro
       linkPlacement: post.linkPlacement,
       firstComment: post.firstComment,
       documentTitle: post.docTitle,
+      topic: post.topic,
+      secondaryTopic: post.secondaryTopic,
     } : blank());
     setLinkedinDirty(Boolean(post));
     setFile(null);
@@ -162,6 +175,8 @@ export function OwnerDesk({ initialPosts, linkedin, loadError, notice }: DeskPro
       linkPlacement: post.linkPlacement,
       firstComment: post.firstComment,
       documentTitle: post.docTitle,
+      topic: post.topic,
+      secondaryTopic: post.secondaryTopic,
     }));
     setLinkedinDirty(true);
     setRemoveCover(false);
@@ -286,6 +301,8 @@ export function OwnerDesk({ initialPosts, linkedin, loadError, notice }: DeskPro
       form.set("linkPlacement", fields.linkPlacement);
       form.set("firstComment", fields.firstComment);
       form.set("documentTitle", fields.documentTitle);
+      form.set("topic", fields.topic);
+      form.set("secondaryTopic", fields.secondaryTopic);
       const keepingPdf = Boolean(pdfFile) || Boolean(selected?.docPath && !removeDocument);
       if (file) form.set(keepingPdf ? "cover" : "image", file);
       if (removeCover) form.set("removeCover", "1");
@@ -436,6 +453,22 @@ export function OwnerDesk({ initialPosts, linkedin, loadError, notice }: DeskPro
                 <label htmlFor="body">Body</label>
                 <textarea id="body" value={fields.body} rows={12} onChange={(event) => patch({ body: event.target.value })} />
               </div>
+            </div>
+            <div className="field">
+              <label htmlFor="topic">Main topic</label>
+              <select id="topic" value={fields.topic} onChange={(event) => patch({ topic: event.target.value, secondaryTopic: event.target.value && event.target.value === fields.secondaryTopic ? "" : fields.secondaryTopic })}>
+                {topicChoices.map((item) => (
+                  <option key={item.id || "none"} value={item.id}>{item.label}</option>
+                ))}
+              </select>
+            </div>
+            <div className="field">
+              <label htmlFor="secondaryTopic">Second topic (optional)</label>
+              <select id="secondaryTopic" value={fields.secondaryTopic} onChange={(event) => patch({ secondaryTopic: event.target.value })}>
+                {topicChoices.map((item) => (
+                  <option key={item.id || "none"} value={item.id} disabled={Boolean(item.id) && item.id === fields.topic}>{item.id ? item.label : "None"}</option>
+                ))}
+              </select>
             </div>
             <fieldset className="segmented">
               <legend>Language</legend>

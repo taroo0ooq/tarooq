@@ -36,6 +36,9 @@ export type PostDraft = {
   intent: SaveIntent;
   scheduledFor: string | null;
   removeCover: boolean;
+  topic: string;
+  secondaryTopic: string;
+  topicsProvided: boolean;
 };
 
 function oneLine(value: string, label: string, limit: number, required: boolean) {
@@ -95,6 +98,9 @@ export function normalizeDraft(input: {
   documentTitle?: string;
   removeDocument?: boolean;
   siteCover?: { bytes: Buffer; filename?: string; contentType?: string } | null;
+  topic?: string;
+  secondaryTopic?: string;
+  topicsProvided?: boolean;
 }): PostDraft {
   const lang = input.lang.trim().toLowerCase();
   if (lang !== "en" && lang !== "ar") throw new PostInputError('Language must be "en" or "ar".');
@@ -139,6 +145,9 @@ export function normalizeDraft(input: {
     intent,
     scheduledFor: intent === "draft" || intent === "unpublish" ? null : scheduledFor,
     removeCover: input.removeCover === true,
+    topic: (input.topic ?? "").trim(),
+    secondaryTopic: (input.secondaryTopic ?? "").trim(),
+    topicsProvided: input.topicsProvided === true,
   };
 }
 
@@ -222,6 +231,9 @@ export function draftFromJson(value: unknown) {
     intent: stringField(record.intent),
     scheduledFor: stringField(record.scheduledFor),
     removeCover: record.removeCover === true || record.removeCover === "1" || record.removeCover === "true",
+    topic: stringField(record.topic),
+    secondaryTopic: stringField(record.secondaryTopic),
+    topicsProvided: "topic" in record || "secondaryTopic" in record,
   });
 }
 
@@ -263,5 +275,8 @@ export async function draftFromFormData(form: FormData) {
     intent: String(form.get("intent") ?? ""),
     scheduledFor: String(form.get("scheduledFor") ?? ""),
     removeCover: remove === "1" || remove === "true",
+    topic: String(form.get("topic") ?? ""),
+    secondaryTopic: String(form.get("secondaryTopic") ?? ""),
+    topicsProvided: form.has("topic") || form.has("secondaryTopic"),
   });
 }

@@ -849,10 +849,15 @@ html[data-theme="light"] .cert-tip {
 }
 
 .pillar-filter a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 42px;
   text-decoration: none;
   border: 1px solid var(--line);
   border-radius: 999px;
-  padding: 8px 12px;
+  padding: 8px 14px;
   font-weight: 700;
   font-size: 0.88rem;
   color: var(--ink);
@@ -860,17 +865,56 @@ html[data-theme="light"] .cert-tip {
 }
 
 .pillar-filter a[aria-current="page"] {
-  background: var(--navy);
-  color: #fff;
-  border-color: var(--navy);
+  background: #C8A96A;
+  color: #0B1626;
+  border-color: #C8A96A;
+}
+
+.topic-count {
+  font-weight: 700;
+  opacity: 0.82;
+}
+
+.topic-status {
+  margin: 16px auto 0;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+}
+
+.topic-status a {
+  color: var(--mark);
+  font-weight: 700;
+}
+
+.post-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
 }
 
 .pillar-mark {
   display: inline-block;
-  margin-inline-start: 8px;
+  padding: 2px 8px;
+  border: 1px solid rgba(200, 169, 106, 0.7);
+  border-radius: 999px;
   color: var(--purple-ink);
-  font-weight: 800;
-  font-size: 0.78rem;
+  font-weight: 700;
+  font-size: 0.72rem;
+  letter-spacing: 0.02em;
+}
+
+@media (max-width: 720px) {
+  .pillar-filter {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    max-width: none;
+  }
+
+  .pillar-filter a {
+    width: 100%;
+  }
 }
 
 .topic-presets {
@@ -1787,9 +1831,9 @@ html .cert-badge { background: #F3EEE4; }
 html :is(.t-az, .t-do, .t-ai, .t-ag) { background: var(--surface); }
 html :is(.fy .top, .offer .top) { color: var(--ink); }
 html .pillar-filter a[aria-current="page"] {
-  background: var(--ink);
-  color: var(--bg);
-  border-color: var(--ink);
+  background: #C8A96A;
+  color: #0B1626;
+  border-color: #C8A96A;
 }
 
 html .nav {

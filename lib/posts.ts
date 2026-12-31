@@ -20,6 +20,8 @@ export type PostMeta = {
   seoTitle: string;
   seoDescription: string;
   tag: string;
+  topic: string;
+  secondaryTopic: string;
   updatedAt: string;
 };
 
@@ -105,6 +107,8 @@ function readPost(fileName: string): PostMeta | null {
     seoTitle: data.seoTitle ?? "",
     seoDescription: data.seoDescription ?? "",
     tag: data.tag ?? "",
+    topic: data.topic ?? "",
+    secondaryTopic: data.secondaryTopic ?? "",
     updatedAt: data.updatedAt || data.updated || "",
   };
 }

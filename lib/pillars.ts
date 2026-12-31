@@ -1,23 +1,9 @@
-export const pillarIds = ["platforms", "regional", "ai", "talent"] as const;
+export { topicIds as pillarIds, isTopicId as isPillarId, fallbackTopics, resolveTopics } from "./topics";
+export type { TopicId as PillarId } from "./topics";
 
-export type PillarId = (typeof pillarIds)[number];
+import { resolveTopics, type TopicId } from "./topics";
 
-/**
- * Pillar for each published post, kept in the repo.
- * The preview shares the production database, so this is not a Supabase column.
- * A post with no entry stays on All and has no pillar tag.
- */
-const assigned: Record<string, PillarId> = {
-  "2026-10-22-vmware-to-cloud-migration-path": "platforms",
-  "2026-10-22-syrian-talent-needs-a-path": "talent",
-  "2026-10-21-syrias-digital-systems": "regional",
-  "2026-10-20-kubernetes-isnt-cloud": "talent",
-};
-
-export function isPillarId(value: string | undefined): value is PillarId {
-  return Boolean(value && (pillarIds as readonly string[]).includes(value));
-}
-
-export function pillarForSlug(slug: string): PillarId | null {
-  return assigned[slug] ?? null;
+/** @deprecated Use resolveTopics. Kept so older imports still resolve a main topic. */
+export function pillarForSlug(slug: string): TopicId | null {
+  return resolveTopics({ slug }).topic;
 }

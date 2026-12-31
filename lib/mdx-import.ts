@@ -40,6 +40,8 @@ export function postFromMdx(slug: string, raw: string): ImportedPost | null {
     first_comment: "",
     doc_path: "",
     doc_title: "",
+    topic: data.topic || null,
+    secondary_topic: data.secondaryTopic || null,
   };
 }
 

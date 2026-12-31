@@ -788,10 +788,11 @@ export const topics = [
 ] as const;
 
 export const pillars = [
-  { id: "platforms", label: "منصات تصمد في الواقع" },
-  { id: "regional", label: "السحابة قدرة إقليمية" },
-  { id: "ai", label: "ذكاء اصطناعي محكوم على المنصة" },
-  { id: "talent", label: "بناء الفرق والكفاءات" },
+  { id: "cloud", label: "السحابة" },
+  { id: "saudi-regulation", label: "الأنظمة السعودية" },
+  { id: "ai", label: "الذكاء الاصطناعي" },
+  { id: "syria", label: "سوريا" },
+  { id: "talent", label: "الفرق والكفاءات" },
 ] as const;
 
 export const ticker = [
@@ -890,9 +891,12 @@ export const ui = {
     title: "ملاحظات من العمل.",
     intro: "بعض مقالاتي ومنشوراتي عن السحابة والهندسة المعمارية والعمل الذي وراءها.",
     empty: "لا مقالات بعد.",
-    filter: "المحاور",
+    filter: "المواضيع",
     allPillars: "الكل",
-    emptyPillar: "لا مقالات في هذا المحور بعد.",
+    emptyPillar: "ما في مقالات بهالموضوع بعد.",
+    showing: "عم تشوف {count} مقالات عن {topic}",
+    showingOne: "عم تشوف مقال واحد عن {topic}",
+    showAll: "اعرض كل المقالات",
     all: "كل المقالات",
     linkedin: "عرض على LinkedIn",
     englishMark: "English",

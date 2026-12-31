@@ -68,4 +68,12 @@ describe("site url", () => {
     const twitterImage = Array.isArray(twitterImages) ? twitterImages[0] : twitterImages;
     assert.equal(twitterImage, "/posts/example.png");
   });
+
+  it("points home and business at locale share images", async () => {
+    const { shareImages } = await import("./site.ts");
+    assert.equal(shareImages.homeEn.url, "/og/home-en-v1.png");
+    assert.equal(shareImages.homeAr.alt.includes("طارق الغزي"), true);
+    assert.equal(shareImages.businessEn.width, 1200);
+    assert.equal(shareImages.businessAr.height, 630);
+  });
 });

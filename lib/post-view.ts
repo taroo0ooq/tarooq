@@ -28,6 +28,8 @@ export type OwnerPost = {
   firstComment: string;
   docPath: string;
   docTitle: string;
+  topic: string;
+  secondaryTopic: string;
   updatedAt: string;
 };
 
@@ -72,6 +74,8 @@ export function rowToMeta(row: PostRow, supabaseUrl: string): PostMeta {
     seoTitle: row.seo_title,
     seoDescription: row.seo_description,
     tag: "",
+    topic: row.topic ?? "",
+    secondaryTopic: row.secondary_topic ?? "",
     updatedAt: row.updated_at || "",
   };
 }
@@ -103,6 +107,8 @@ export function toOwnerPost(row: PostRow, supabaseUrl: string): OwnerPost {
     firstComment: row.first_comment ?? "",
     docPath: row.doc_path ?? "",
     docTitle: row.doc_title ?? "",
+    topic: row.topic ?? "",
+    secondaryTopic: row.secondary_topic ?? "",
     updatedAt: row.updated_at,
   };
 }

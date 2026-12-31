@@ -5,10 +5,10 @@ import { PostCover } from "@/components/PostCover";
 import { tx } from "@/components/RichText";
 import { getCopy } from "@/lib/copy";
 import { localizePath, type Locale } from "@/lib/locale";
-import { pillarForSlug } from "@/lib/pillars";
 import { postCanonicalPath, postLanguage } from "@/lib/post-locale";
 import { formatPostDate, type PostMeta } from "@/lib/posts";
 import { blogPostingLd, pageBreadcrumbs } from "@/lib/structured-data";
+import { resolveTopics } from "@/lib/topics";
 
 const arabic = Readex_Pro({
   subsets: ["arabic", "latin"],
@@ -24,7 +24,8 @@ export function PostArticle({ post, locale }: { post: PostMeta; locale: Locale }
   const linkedinHref = post.linkedinUrl || (post.linkedinUrn ? `https://www.linkedin.com/feed/update/${post.linkedinUrn}` : "");
   const postLocale = postLanguage(post.lang);
   const arabicPost = postLocale === "ar";
-  const pillar = pillars.find((item) => item.id === pillarForSlug(post.slug));
+  const resolved = resolveTopics(post);
+  const pillar = pillars.find((item) => item.id === resolved.topic);
 
   return (
     <main className="page">

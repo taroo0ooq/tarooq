@@ -35,7 +35,14 @@ export function createMemoryPostsDb(): PostsDb {
         throw error;
       }
       const now = new Date().toISOString();
-      const saved: PostRow = { ...row, id: randomUUID(), created_at: now, updated_at: now };
+      const saved: PostRow = {
+        ...row,
+        topic: row.topic ?? null,
+        secondary_topic: row.secondary_topic ?? null,
+        id: randomUUID(),
+        created_at: now,
+        updated_at: now,
+      };
       rows.push(saved);
       return saved;
     },
