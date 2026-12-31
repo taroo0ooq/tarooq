@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
 import { HomePage } from "@/components/pages/HomePage";
-import { shareImages, shareMetadata } from "@/lib/site";
+import { getCopy } from "@/lib/copy";
+import { homeMetadata } from "@/lib/site";
 
-export const metadata: Metadata = shareMetadata(shareImages.homeAr);
+const copy = getCopy("ar");
+
+export const metadata: Metadata = homeMetadata("ar", copy.ui.meta.shareTitle, copy.profile.deck);
 
 export default function Page() {
   return <HomePage locale="ar" />;

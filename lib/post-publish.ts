@@ -12,6 +12,7 @@ import {
   TITLE_LIMIT,
 } from "./post-draft";
 import type { LinkPlacement } from "./post-types";
+import { topicFieldError } from "./topics";
 
 export type SaveIntent = "draft" | "publish" | "schedule" | "unpublish";
 
@@ -231,8 +232,8 @@ export function draftFromJson(value: unknown) {
     intent: stringField(record.intent),
     scheduledFor: stringField(record.scheduledFor),
     removeCover: record.removeCover === true || record.removeCover === "1" || record.removeCover === "true",
-    topic: stringField(record.topic),
-    secondaryTopic: stringField(record.secondaryTopic),
+    topic: topicField(record.topic, "Topic"),
+    secondaryTopic: topicField(record.secondaryTopic, "Second topic"),
     topicsProvided: "topic" in record || "secondaryTopic" in record,
   });
 }
@@ -275,8 +276,14 @@ export async function draftFromFormData(form: FormData) {
     intent: String(form.get("intent") ?? ""),
     scheduledFor: String(form.get("scheduledFor") ?? ""),
     removeCover: remove === "1" || remove === "true",
-    topic: String(form.get("topic") ?? ""),
-    secondaryTopic: String(form.get("secondaryTopic") ?? ""),
+    topic: topicField(form.get("topic"), "Topic"),
+    secondaryTopic: topicField(form.get("secondaryTopic"), "Second topic"),
     topicsProvided: form.has("topic") || form.has("secondaryTopic"),
   });
+}
+
+function topicField(value: unknown, label: string) {
+  const error = topicFieldError(value, label);
+  if (error) throw new PostInputError(error);
+  return typeof value === "string" ? value.trim() : "";
 }

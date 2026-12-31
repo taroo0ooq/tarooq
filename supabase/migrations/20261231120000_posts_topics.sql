@@ -2,6 +2,9 @@
 -- Preview deployments share this database, so the application treats a missing
 -- column or a null value as untagged and falls back to the repo mapping.
 -- Apply this file, then 20261231120100_posts_topics_backfill.sql, before merge.
+-- Rollback: supabase/rollback/posts_topics.sql
+
+begin;
 
 alter table public.posts add column if not exists topic text;
 alter table public.posts add column if not exists secondary_topic text;
@@ -29,3 +32,7 @@ end $$;
 
 create index if not exists posts_topic_idx on public.posts (topic);
 create index if not exists posts_secondary_topic_idx on public.posts (secondary_topic);
+
+notify pgrst, 'reload schema';
+
+commit;

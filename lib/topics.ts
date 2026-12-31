@@ -86,3 +86,11 @@ export function topicsFromInput(topic: unknown, secondaryTopic: unknown): TopicP
     secondaryTopic: secondary && secondary !== main ? secondary : null,
   };
 }
+
+export function topicFieldError(value: unknown, label: string): string | null {
+  if (value == null) return null;
+  if (typeof value !== "string") return `${label} must be a topic id.`;
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  return parseTopicId(trimmed) ? null : `${label} must be one of: ${topicIds.join(", ")}.`;
+}

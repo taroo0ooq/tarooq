@@ -76,4 +76,39 @@ describe("site url", () => {
     assert.equal(shareImages.businessEn.width, 1200);
     assert.equal(shareImages.businessAr.height, 630);
   });
+
+  it("keeps the home share title, locale, and profile type in English and Arabic", async () => {
+    const { homeMetadata, shareImages } = await import("./site.ts");
+    const en = homeMetadata(
+      "en",
+      "Tareq Al-Ghazzi — I build cloud platforms that actually survive reality",
+      "Tareq Al-Ghazzi, Head of Cloud Services, MENA.",
+    );
+    const ar = homeMetadata(
+      "ar",
+      "طارق الغزي — أبني منصات سحابية تصمد في الواقع",
+      "طارق الغزي، رئيس خدمات السحابة في الشرق الأوسط وشمال أفريقيا.",
+    );
+    assert.equal(en.openGraph?.title, "Tareq Al-Ghazzi — I build cloud platforms that actually survive reality");
+    assert.equal(en.openGraph && "locale" in en.openGraph ? en.openGraph.locale : "", "en_US");
+    assert.equal(en.openGraph && "type" in en.openGraph ? en.openGraph.type : "", "profile");
+    assert.equal(en.openGraph?.url, "https://alghazzi.org");
+    assert.equal(en.openGraph?.siteName, "Tareq Al-Ghazzi");
+    assert.deepEqual(en.openGraph && "alternateLocale" in en.openGraph ? en.openGraph.alternateLocale : [], ["ar_SA"]);
+    assert.equal(en.twitter?.title, "Tareq Al-Ghazzi — I build cloud platforms that actually survive reality");
+    const enImages = en.openGraph?.images;
+    const enImage = Array.isArray(enImages) ? enImages[0] : enImages;
+    assert.equal(enImage && typeof enImage === "object" && "url" in enImage ? enImage.url : "", shareImages.homeEn.url);
+
+    assert.equal(ar.openGraph?.title, "طارق الغزي — أبني منصات سحابية تصمد في الواقع");
+    assert.equal(ar.openGraph && "locale" in ar.openGraph ? ar.openGraph.locale : "", "ar_SA");
+    assert.equal(ar.openGraph && "type" in ar.openGraph ? ar.openGraph.type : "", "profile");
+    assert.equal(ar.openGraph?.url, "https://alghazzi.org/ar");
+    assert.equal(ar.openGraph?.siteName, "طارق الغزي");
+    assert.deepEqual(ar.openGraph && "alternateLocale" in ar.openGraph ? ar.openGraph.alternateLocale : [], ["en_US"]);
+    assert.equal(ar.twitter?.title, "طارق الغزي — أبني منصات سحابية تصمد في الواقع");
+    const arImages = ar.openGraph?.images;
+    const arImage = Array.isArray(arImages) ? arImages[0] : arImages;
+    assert.equal(arImage && typeof arImage === "object" && "url" in arImage ? arImage.url : "", shareImages.homeAr.url);
+  });
 });

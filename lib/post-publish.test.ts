@@ -53,6 +53,14 @@ describe("draft parsing", () => {
     assert.equal(tagged.topic, "cloud");
     assert.equal(tagged.secondaryTopic, "ai");
     assert.equal(tagged.topicsProvided, true);
+    assert.throws(
+      () => draftFromJson({ title: "Tagged", lang: "en", publish: "site", intent: "draft", topic: "not-a-topic" }),
+      (error: unknown) => error instanceof PostInputError && error.status === 400,
+    );
+    assert.throws(
+      () => draftFromJson({ title: "Tagged", lang: "en", publish: "site", intent: "draft", topic: "cloud", secondaryTopic: "nope" }),
+      (error: unknown) => error instanceof PostInputError && error.status === 400,
+    );
   });
 
   it("treats a Riyadh datetime-local value as UTC+3", () => {

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { describe, it } from "node:test";
-import { loadMdxPosts, renderSeedSql } from "./mdx-import.ts";
+import { importPostBody, loadMdxPosts, missingTopicColumn, postFromMdx, renderSeedSql } from "./mdx-import.ts";
 
 describe("content import", () => {
   it("seeds every bundled post without copying image bytes", () => {
@@ -25,6 +25,41 @@ describe("content import", () => {
     assert.match(rendered, /\/posts\/syrias-digital-systems\.png/);
     assert.match(readFileSync("supabase/migrations/20261021120000_posts.sql", "utf8"), /posts_public_read/);
     assert.match(readFileSync("supabase/migrations/20261021120000_posts.sql", "utf8"), /post-images/);
+    const topicsSql = readFileSync("supabase/migrations/20261231120000_posts_topics.sql", "utf8");
+    const backfillSql = readFileSync("supabase/migrations/20261231120100_posts_topics_backfill.sql", "utf8");
+    const rollbackSql = readFileSync("supabase/rollback/posts_topics.sql", "utf8");
+    assert.match(topicsSql, /^begin;/m);
+    assert.match(topicsSql, /notify pgrst, 'reload schema'/);
+    assert.match(backfillSql, /and topic is null and secondary_topic is null/);
+    assert.match(rollbackSql, /drop column if exists topic/);
+    assert.equal("topic" in (kubernetes ?? {}), false);
+    assert.equal("topic" in importPostBody(syria!), false);
+  });
+
+  it("keeps allowlisted frontmatter topics and rejects a value outside the list", () => {
+    const tagged = postFromMdx("2026-10-20-kubernetes-isnt-cloud", `---
+title: Kubernetes
+date: 2026-10-20
+topic: talent
+secondaryTopic: cloud
+---
+Body
+`);
+    assert.equal(tagged?.topic, "talent");
+    assert.equal(tagged?.secondary_topic, "cloud");
+    assert.deepEqual(importPostBody(tagged!).topic, "talent");
+    assert.throws(
+      () => postFromMdx("bad-topic", `---
+title: Bad
+date: 2026-10-20
+topic: platforms
+---
+Body
+`),
+      /must be one of/,
+    );
+    assert.equal(missingTopicColumn(400, "Could not find the 'topic' column of 'posts' in the schema cache PGRST204"), true);
+    assert.equal(missingTopicColumn(400, "violates check constraint posts_topic_check"), false);
   });
 
   it("removes GitHub commit publishing and the LinkedIn workflow", () => {

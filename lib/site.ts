@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { alternatePaths, isArabicPath } from "./locale";
+import { alternatePaths, isArabicPath, type Locale } from "./locale";
 import { absoluteUrl, resolveSiteUrl, siteUrl } from "./site-url.mjs";
 
 export { absoluteUrl, resolveSiteUrl, siteUrl };
@@ -56,6 +56,26 @@ export function shareMetadata(image: (typeof shareImages)[keyof typeof shareImag
     openGraph: { images: [image] },
     twitter: { images: [image.url] },
   };
+}
+
+export function homeMetadata(locale: Locale, shareTitle: string, description: string): Metadata {
+  const image = locale === "ar" ? shareImages.homeAr : shareImages.homeEn;
+  const share = shareMetadata(image);
+  return pageMetadata(locale === "ar" ? "/ar" : "/", {
+    description,
+    openGraph: {
+      type: "profile",
+      title: shareTitle,
+      description,
+      images: share.openGraph.images,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: shareTitle,
+      description,
+      images: share.twitter.images,
+    },
+  });
 }
 
 type PageMetadataOptions = {
