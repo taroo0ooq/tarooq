@@ -12,6 +12,7 @@ import {
   TITLE_LIMIT,
 } from "./post-draft";
 import type { LinkPlacement } from "./post-types";
+import { topicFieldError } from "./topics";
 
 export type SaveIntent = "draft" | "publish" | "schedule" | "unpublish";
 
@@ -36,6 +37,9 @@ export type PostDraft = {
   intent: SaveIntent;
   scheduledFor: string | null;
   removeCover: boolean;
+  topic: string;
+  secondaryTopic: string;
+  topicsProvided: boolean;
 };
 
 function oneLine(value: string, label: string, limit: number, required: boolean) {
@@ -95,6 +99,9 @@ export function normalizeDraft(input: {
   documentTitle?: string;
   removeDocument?: boolean;
   siteCover?: { bytes: Buffer; filename?: string; contentType?: string } | null;
+  topic?: string;
+  secondaryTopic?: string;
+  topicsProvided?: boolean;
 }): PostDraft {
   const lang = input.lang.trim().toLowerCase();
   if (lang !== "en" && lang !== "ar") throw new PostInputError('Language must be "en" or "ar".');
@@ -139,6 +146,9 @@ export function normalizeDraft(input: {
     intent,
     scheduledFor: intent === "draft" || intent === "unpublish" ? null : scheduledFor,
     removeCover: input.removeCover === true,
+    topic: (input.topic ?? "").trim(),
+    secondaryTopic: (input.secondaryTopic ?? "").trim(),
+    topicsProvided: input.topicsProvided === true,
   };
 }
 
@@ -222,6 +232,9 @@ export function draftFromJson(value: unknown) {
     intent: stringField(record.intent),
     scheduledFor: stringField(record.scheduledFor),
     removeCover: record.removeCover === true || record.removeCover === "1" || record.removeCover === "true",
+    topic: topicField(record.topic, "Topic"),
+    secondaryTopic: topicField(record.secondaryTopic, "Second topic"),
+    topicsProvided: "topic" in record || "secondaryTopic" in record,
   });
 }
 
@@ -263,5 +276,14 @@ export async function draftFromFormData(form: FormData) {
     intent: String(form.get("intent") ?? ""),
     scheduledFor: String(form.get("scheduledFor") ?? ""),
     removeCover: remove === "1" || remove === "true",
+    topic: topicField(form.get("topic"), "Topic"),
+    secondaryTopic: topicField(form.get("secondaryTopic"), "Second topic"),
+    topicsProvided: form.has("topic") || form.has("secondaryTopic"),
   });
+}
+
+function topicField(value: unknown, label: string) {
+  const error = topicFieldError(value, label);
+  if (error) throw new PostInputError(error);
+  return typeof value === "string" ? value.trim() : "";
 }

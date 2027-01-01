@@ -810,10 +810,11 @@ export const topics = [
 ] as const;
 
 export const pillars = [
-  { id: "platforms", label: "Platforms that survive reality" },
-  { id: "regional", label: "Cloud is a regional capability" },
-  { id: "ai", label: "Governed AI on the platform" },
-  { id: "talent", label: "Building teams and talent" },
+  { id: "cloud", label: "Cloud" },
+  { id: "saudi-regulation", label: "Saudi regulation" },
+  { id: "ai", label: "AI" },
+  { id: "syria", label: "Syria" },
+  { id: "talent", label: "Teams and talent" },
 ] as const;
 
 export const ticker = [
@@ -918,9 +919,12 @@ export const ui = {
     title: "Notes from the work.",
     intro: "A few of my articles and posts on cloud, architecture, and the work behind them.",
     empty: "No posts yet.",
-    filter: "Pillars",
+    filter: "Topics",
     allPillars: "All",
-    emptyPillar: "Nothing's in this pillar yet. Come back once I've published the note.",
+    emptyPillar: "No posts in this topic yet.",
+    showing: "{count} posts on {topic}",
+    showingOne: "1 post on {topic}",
+    showAll: "Show all posts",
     all: "All posts",
     linkedin: "View on LinkedIn",
     englishMark: "English",

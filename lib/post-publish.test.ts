@@ -46,6 +46,21 @@ describe("draft parsing", () => {
     assert.equal(fromForm.intent, "publish");
     assert.equal(fromForm.image?.ext, "png");
     assert.equal(fromForm.imageAlt, "Optional description of the image");
+    assert.equal(fromJson.topicsProvided, false);
+    assert.equal(fromForm.topicsProvided, false);
+
+    const tagged = draftFromJson({ title: "Tagged", lang: "en", publish: "site", intent: "draft", topic: "cloud", secondaryTopic: "ai" });
+    assert.equal(tagged.topic, "cloud");
+    assert.equal(tagged.secondaryTopic, "ai");
+    assert.equal(tagged.topicsProvided, true);
+    assert.throws(
+      () => draftFromJson({ title: "Tagged", lang: "en", publish: "site", intent: "draft", topic: "not-a-topic" }),
+      (error: unknown) => error instanceof PostInputError && error.status === 400,
+    );
+    assert.throws(
+      () => draftFromJson({ title: "Tagged", lang: "en", publish: "site", intent: "draft", topic: "cloud", secondaryTopic: "nope" }),
+      (error: unknown) => error instanceof PostInputError && error.status === 400,
+    );
   });
 
   it("treats a Riyadh datetime-local value as UTC+3", () => {

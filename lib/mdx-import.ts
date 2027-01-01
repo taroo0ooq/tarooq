@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { parseFrontmatter } from "./posts";
 import type { PostInsert } from "./post-types";
+import { parseTopicId, topicFieldError } from "./topics";
 
 export type ImportedPost = PostInsert;
 
@@ -16,6 +17,10 @@ export function postFromMdx(slug: string, raw: string): ImportedPost | null {
   if (!data.title || !/^\d{4}-\d{2}-\d{2}$/.test(data.date || "")) return null;
   const posted = data.linkedinStatus === "posted" || Boolean(data.linkedinUrn);
   const share = posted || data.linkedinStatus === "ready";
+  const topicError = topicFieldError(data.topic, "Topic") || topicFieldError(data.secondaryTopic, "Second topic");
+  if (topicError) throw new Error(`${slug}: ${topicError}`);
+  const topic = parseTopicId(data.topic);
+  const secondary = parseTopicId(data.secondaryTopic);
   return {
     slug,
     title: data.title,
@@ -40,7 +45,18 @@ export function postFromMdx(slug: string, raw: string): ImportedPost | null {
     first_comment: "",
     doc_path: "",
     doc_title: "",
+    ...(topic ? { topic, secondary_topic: secondary && secondary !== topic ? secondary : null } : {}),
   };
+}
+
+export function importPostBody(post: ImportedPost) {
+  const { topic, secondary_topic, ...rest } = post;
+  if (!topic) return rest;
+  return { ...rest, topic, secondary_topic: secondary_topic ?? null };
+}
+
+export function missingTopicColumn(status: number, body: string) {
+  return status >= 400 && /topic|secondary_topic/i.test(body) && /column|schema cache|does not exist|PGRST204/i.test(body);
 }
 
 export function loadMdxPosts(dir = path.join(process.cwd(), "content", "posts")) {

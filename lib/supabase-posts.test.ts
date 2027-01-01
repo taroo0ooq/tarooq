@@ -59,4 +59,76 @@ describe("supabase posts client", () => {
   it("rejects a publishable key", () => {
     assert.throws(() => createSupabasePostsDb({ url: "https://example.supabase.co", key: "sb_publishable_test", fetchImpl: fetch }), /server secret key/);
   });
+
+  it("retries insert and update without topic columns, and does not swallow a check constraint", async () => {
+    const bodies: unknown[] = [];
+    const row = {
+      id: "1",
+      slug: "2026-10-20-kubernetes-isnt-cloud",
+      title: "Kubernetes",
+      description: "Note",
+      body: "Body",
+      lang: "ar",
+      status: "published",
+      published_on: "2026-10-20",
+      topic: null,
+      secondary_topic: null,
+    };
+    const fetchImpl: typeof fetch = async (_input, init) => {
+      const body = typeof init?.body === "string" ? JSON.parse(init.body) as Record<string, unknown> : {};
+      bodies.push(body);
+      if ("topic" in body || "secondary_topic" in body) {
+        return Response.json({ message: "Could not find the 'topic' column of 'posts' in the schema cache", code: "PGRST204" }, { status: 400 });
+      }
+      return Response.json([row]);
+    };
+    const db = createSupabasePostsDb({ url: "https://example.supabase.co", key: "sb_secret_test", fetchImpl });
+    const inserted = await db.insert({
+      slug: row.slug,
+      title: row.title,
+      description: row.description,
+      body: row.body,
+      lang: "ar",
+      status: "published",
+      published_on: row.published_on,
+      published_at: null,
+      scheduled_for: null,
+      cover_path: "",
+      cover_alt: "",
+      seo_title: "",
+      seo_description: "",
+      linkedin_text: "",
+      linkedin_mode: "site",
+      linkedin_status: "hold",
+      linkedin_urn: "",
+      linkedin_url: "",
+      linkedin_error: "",
+      link_placement: "comment",
+      first_comment: "",
+      doc_path: "",
+      doc_title: "",
+      topic: "talent",
+      secondary_topic: "cloud",
+    });
+    assert.equal(inserted.slug, row.slug);
+    assert.equal(bodies.length, 2);
+    assert.equal("topic" in (bodies[0] as object), true);
+    assert.equal("topic" in (bodies[1] as object), false);
+
+    bodies.length = 0;
+    const updated = await db.update(row.slug, { title: "Updated", topic: "talent", secondary_topic: "cloud" });
+    assert.equal(updated?.slug, row.slug);
+    assert.equal(bodies.length, 2);
+    assert.equal("topic" in (bodies[1] as object), false);
+
+    const rejecting: typeof fetch = async () => Response.json({
+      message: "new row for relation \"posts\" violates check constraint \"posts_topic_check\"",
+      code: "23514",
+    }, { status: 400 });
+    const strict = createSupabasePostsDb({ url: "https://example.supabase.co", key: "sb_secret_test", fetchImpl: rejecting });
+    await assert.rejects(
+      () => strict.update(row.slug, { topic: "talent" }),
+      /posts_topic_check/,
+    );
+  });
 });

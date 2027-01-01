@@ -1,19 +1,19 @@
 import { pillars } from "./content";
 import { localizePath, type Locale } from "./locale";
 import { personId, websiteId } from "./person-schema";
-import { pillarForSlug } from "./pillars";
 import { absoluteImageUrl } from "./post-image";
 import { postCanonicalPath } from "./post-locale";
 import { absoluteUrl } from "./site";
+import { resolveTopics } from "./topics";
 
 const fallbackAbout = "Cloud platforms";
 
-export function postAbout(post: { slug: string; tag?: string }) {
+export function postAbout(post: { slug: string; tag?: string; topic?: string | null; secondaryTopic?: string | null }) {
   const tag = post.tag?.trim();
   if (tag) return tag;
-  const pillarId = pillarForSlug(post.slug);
-  if (!pillarId) return fallbackAbout;
-  return pillars.find((item) => item.id === pillarId)?.label ?? fallbackAbout;
+  const topicId = resolveTopics(post).topic;
+  if (!topicId) return fallbackAbout;
+  return pillars.find((item) => item.id === topicId)?.label ?? fallbackAbout;
 }
 
 export type Crumb = { name: string; path: string };
@@ -73,6 +73,8 @@ export function blogPostingLd(post: {
   slug: string;
   image?: string;
   tag?: string;
+  topic?: string | null;
+  secondaryTopic?: string | null;
   updatedAt?: string | null;
 }) {
   const postLocale = post.lang === "ar" ? "ar" : "en";

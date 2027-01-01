@@ -29,11 +29,16 @@ export type PostRow = {
   first_comment: string;
   doc_path: string;
   doc_title: string;
+  topic: string | null;
+  secondary_topic: string | null;
   created_at: string;
   updated_at: string;
 };
 
-export type PostInsert = Omit<PostRow, "id" | "created_at" | "updated_at">;
+export type PostInsert = Omit<PostRow, "id" | "created_at" | "updated_at" | "topic" | "secondary_topic"> & {
+  topic?: string | null;
+  secondary_topic?: string | null;
+};
 
 export type ClaimResult = {
   claimed: boolean;

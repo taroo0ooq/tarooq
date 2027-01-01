@@ -9,6 +9,7 @@ import type { PostDraft } from "./post-publish";
 import type { LinkPlacement, PostInsert, PostRow, PostsDb } from "./post-types";
 import { postCanonicalPath } from "./post-locale";
 import { splitPostSlug, toOwnerPost, type OwnerPost } from "./post-view";
+import { topicsFromInput } from "./topics";
 import { readPublicImage } from "./public-image";
 import { SupabaseRequestError } from "./supabase-posts";
 
@@ -78,7 +79,13 @@ function contentPatch(draft: PostDraft): Partial<PostInsert> {
     linkedin_mode: draft.linkedin ? "both" : "site",
     link_placement: draft.linkPlacement === "text" ? "text" : "comment",
     first_comment: draft.firstComment ?? "",
+    ...(draft.topicsProvided ? topicPatch(draft) : {}),
   };
+}
+
+function topicPatch(draft: PostDraft): Pick<PostInsert, "topic" | "secondary_topic"> {
+  const topics = topicsFromInput(draft.topic, draft.secondaryTopic);
+  return { topic: topics.topic, secondary_topic: topics.secondaryTopic };
 }
 
 function statusPatch(draft: PostDraft, now: Date, existing: PostRow | null): Partial<PostInsert> {
@@ -315,6 +322,7 @@ export async function createOwnerPost(db: PostsDb, draft: PostDraft, ctx: Action
       first_comment: aligned.firstComment,
       doc_path: document.path,
       doc_title: document.title,
+      ...topicPatch(aligned),
       ...statusPatch(aligned, ctx.now, null),
     };
     const cover = coverFile(aligned);

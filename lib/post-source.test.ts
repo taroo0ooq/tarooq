@@ -53,6 +53,8 @@ function files(): PostMeta[] {
     seoTitle: "",
     seoDescription: "",
     tag: "",
+    topic: "",
+    secondaryTopic: "",
     updatedAt: "",
   }];
 }

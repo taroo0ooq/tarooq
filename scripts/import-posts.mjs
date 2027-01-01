@@ -1,4 +1,4 @@
-import { loadMdxPosts } from "../lib/mdx-import.ts";
+import { importPostBody, loadMdxPosts, missingTopicColumn } from "../lib/mdx-import.ts";
 
 const url = (process.env.SUPABASE_URL || "").replace(/\/$/, "");
 const key = process.env.SUPABASE_SECRET_KEY || "";
@@ -26,12 +26,18 @@ async function main() {
   const posts = loadMdxPosts();
   console.log(`Importing ${posts.length} post${posts.length === 1 ? "" : "s"}. Images stay in public/posts.`);
   for (const post of posts) {
-    const response = await fetch(`${url}/rest/v1/posts?on_conflict=slug`, {
+    const send = (payload) => fetch(`${url}/rest/v1/posts?on_conflict=slug`, {
       method: "POST",
       headers: headers({ prefer: "resolution=ignore-duplicates,return=representation" }),
-      body: JSON.stringify(post),
+      body: JSON.stringify(payload),
     });
-    const text = await response.text();
+    let response = await send(importPostBody(post));
+    let text = await response.text();
+    if (!response.ok && missingTopicColumn(response.status, text) && (post.topic || post.secondary_topic)) {
+      const { topic: _topic, secondary_topic: _secondary, ...rest } = post;
+      response = await send(rest);
+      text = await response.text();
+    }
     if (!response.ok) {
       console.error(`${post.slug}: ${response.status} ${text.slice(0, 300)}`);
       process.exitCode = 1;

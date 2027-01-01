@@ -17,7 +17,7 @@ describe("structured data", () => {
     assert.equal(posting["@type"], "BlogPosting");
     assert.deepEqual(posting.author, { "@type": "Person", "@id": personId });
     assert.deepEqual(posting.isPartOf, { "@id": websiteId });
-    assert.equal(posting.about, "Cloud is a regional capability");
+    assert.equal(posting.about, "Syria");
     assert.equal(posting.dateModified, "2026-10-21");
     assert.equal(JSON.stringify(posting).includes("FAQPage"), false);
 
@@ -61,7 +61,7 @@ describe("structured data", () => {
     assert.equal(String(vmware.image).split("https://").length - 1, 1);
     assert.deepEqual(vmware.isPartOf, { "@id": websiteId });
     assert.deepEqual(vmware.author, { "@type": "Person", "@id": personId });
-    assert.equal(vmware.about, "Platforms that survive reality");
+    assert.equal(vmware.about, "Cloud");
     assert.equal(vmware.dateModified, "2026-10-23T08:00:00.000Z");
 
     const tagged = blogPostingLd({
@@ -86,7 +86,7 @@ describe("structured data", () => {
     assert.equal(arabic.inLanguage, "ar");
     assert.equal(arabic.image, "https://alghazzi.org/posts/2026-10-20-kubernetes-isnt-cloud.png");
     assert.equal(String(arabic.image).split("https://").length - 1, 1);
-    assert.equal(arabic.about, "Building teams and talent");
+    assert.equal(arabic.about, "Teams and talent");
     assert.deepEqual(arabic.author, { "@type": "Person", "@id": personId });
     assert.equal(JSON.stringify(arabic).includes("FAQPage"), false);
 

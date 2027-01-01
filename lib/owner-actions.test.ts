@@ -39,6 +39,9 @@ function draft(overrides: Partial<PostDraft> = {}): PostDraft {
     documentTitle: "",
     removeDocument: false,
     siteCover: null,
+    topic: "",
+    secondaryTopic: "",
+    topicsProvided: false,
     ...overrides,
   };
 }

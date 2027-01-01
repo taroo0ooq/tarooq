@@ -36,21 +36,34 @@ const COLUMNS = [
   "first_comment",
   "doc_path",
   "doc_title",
+  "topic",
+  "secondary_topic",
   "created_at",
   "updated_at",
 ] as const;
+
+const TOPIC_COLUMNS = ["topic", "secondary_topic"] as const;
 
 function asRow(value: unknown): PostRow {
   const record = value && typeof value === "object" ? (value as Record<string, unknown>) : {};
   const row = {} as PostRow;
   for (const key of COLUMNS) {
     const field = record[key];
+    if (key === "topic" || key === "secondary_topic") {
+      (row as Record<string, unknown>)[key] = typeof field === "string" && field ? field : null;
+      continue;
+    }
     (row as Record<string, unknown>)[key] = field ?? (key.endsWith("_at") || key === "scheduled_for" ? null : "");
   }
   const placement = record.link_placement;
   if (placement === "text" || placement === "comment") row.link_placement = placement;
   else row.link_placement = row.linkedin_status === "posted" || row.linkedin_urn.startsWith("urn:") ? "text" : "comment";
   return row;
+}
+
+function missingTopicColumn(error: unknown) {
+  if (!(error instanceof SupabaseRequestError)) return false;
+  return /topic|secondary_topic/i.test(error.message) && /column|schema cache|does not exist/i.test(error.message);
 }
 
 function safeObjectPath(objectPath: string) {
@@ -132,25 +145,44 @@ export function createSupabasePostsDb(options: { url: string; key: string; fetch
       return found[0] ?? null;
     },
     async insert(row) {
-      const inserted = await rows("/rest/v1/posts?select=*", {
-        method: "POST",
-        headers: { "content-type": "application/json", prefer: "return=representation" },
-        body: JSON.stringify(row),
-      });
-      if (!inserted[0]) throw new SupabaseRequestError("Supabase did not return the post.", 502);
-      return inserted[0];
+      const write = async (payload: PostInsert | Omit<PostInsert, "topic" | "secondary_topic">) => {
+        const inserted = await rows("/rest/v1/posts?select=*", {
+          method: "POST",
+          headers: { "content-type": "application/json", prefer: "return=representation" },
+          body: JSON.stringify(payload),
+        });
+        if (!inserted[0]) throw new SupabaseRequestError("Supabase did not return the post.", 502);
+        return inserted[0];
+      };
+      try {
+        return await write(row);
+      } catch (error) {
+        if (!missingTopicColumn(error)) throw error;
+        const { topic: _topic, secondary_topic: _secondary, ...rest } = row;
+        return write(rest);
+      }
     },
     async update(slug, patch) {
       const body: Record<string, unknown> = {};
       for (const [field, value] of Object.entries(patch)) {
         if (value !== undefined) body[field] = value;
       }
-      const updated = await rows(`/rest/v1/posts?slug=eq.${encodeURIComponent(slug)}&select=*`, {
-        method: "PATCH",
-        headers: { "content-type": "application/json", prefer: "return=representation" },
-        body: JSON.stringify(body),
-      });
-      return updated[0] ?? null;
+      const send = async (payload: Record<string, unknown>) => {
+        const updated = await rows(`/rest/v1/posts?slug=eq.${encodeURIComponent(slug)}&select=*`, {
+          method: "PATCH",
+          headers: { "content-type": "application/json", prefer: "return=representation" },
+          body: JSON.stringify(payload),
+        });
+        return updated[0] ?? null;
+      };
+      try {
+        return await send(body);
+      } catch (error) {
+        if (!missingTopicColumn(error)) throw error;
+        const rest = { ...body };
+        for (const column of TOPIC_COLUMNS) delete rest[column];
+        return send(rest);
+      }
     },
     async remove(slug) {
       await request(`/rest/v1/posts?slug=eq.${encodeURIComponent(slug)}`, { method: "DELETE" });

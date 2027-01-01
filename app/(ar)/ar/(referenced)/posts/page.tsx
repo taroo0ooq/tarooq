@@ -1,22 +1,19 @@
 import type { Metadata } from "next";
 import { PostsIndex } from "@/components/pages/PostsIndex";
-import { getCopy } from "@/lib/copy";
+import { postsMetadata, redirectLegacyPillar, type PostsSearch } from "@/lib/posts-page";
 import { loadPublicPosts } from "@/lib/published-posts";
-import { pageMetadata } from "@/lib/site";
-
-const copy = getCopy("ar");
 
 export const revalidate = 10;
 
-export const metadata: Metadata = pageMetadata("/ar/posts", {
-  title: copy.ui.meta.postsTitle,
-  description: copy.ui.meta.postsDescription,
-});
+type PageProps = { searchParams: Promise<PostsSearch> };
 
-type PageProps = { searchParams: Promise<{ pillar?: string }> };
+export async function generateMetadata({ searchParams }: PageProps): Promise<Metadata> {
+  return postsMetadata("ar", await searchParams);
+}
 
 export default async function Page({ searchParams }: PageProps) {
-  const { pillar } = await searchParams;
+  const search = await searchParams;
+  redirectLegacyPillar("ar", search);
   const posts = await loadPublicPosts();
-  return <PostsIndex locale="ar" posts={posts} pillar={pillar} />;
+  return <PostsIndex locale="ar" posts={posts} topic={search.topic} />;
 }
